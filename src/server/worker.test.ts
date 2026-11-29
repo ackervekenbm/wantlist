@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { describe, expect, it, vi } from 'vitest'
 import { claimIdea, completeIdea, createIdea, getIdea, reactToPick, requeueIdea, startHunt, updateIdea } from './db'
 import { ResearchError, type FailureKind } from './research/errors'

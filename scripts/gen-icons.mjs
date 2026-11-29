@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 // Writes every app icon from the one drawing below: a brass magnifier with a
 // price tag in its lens, on the Quote Slip green. Run `npm run icons` after
 // changing the drawing, and commit the files it writes to public/.

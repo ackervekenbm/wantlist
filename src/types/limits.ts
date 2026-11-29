@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 export const TITLE_MAX = 60
 export const REASON_MAX = 300
 export const PREF_ITEMS_MAX = 12

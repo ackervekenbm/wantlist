@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ResearchError } from './errors'
 import { GeminiProvider, parseGoogleError } from './gemini'

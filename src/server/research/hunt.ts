@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { FinalPick, HuntTarget, ResearchRequest, ResearchResult } from '../../types'
 import { ResearchError } from './errors'
 import {

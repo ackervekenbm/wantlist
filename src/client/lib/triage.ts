@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { isCovered, type Idea, type ServerStatus } from '../../types'
 import { bestOffer } from './hunt'
 

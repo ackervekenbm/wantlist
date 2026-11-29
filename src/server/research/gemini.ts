@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { ModelSource } from '../../types'
 import { ResearchError, msUntilMidnight, retryAfterHeaderMs } from './errors'
 import { parseJsonLoose } from './json'

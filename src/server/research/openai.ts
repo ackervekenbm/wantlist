@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { ResearchError, retryAfterHeaderMs } from './errors'
 import { parseJsonLoose } from './json'
 import type { ModelSource, RateLimit, RateLimits } from '../../types'

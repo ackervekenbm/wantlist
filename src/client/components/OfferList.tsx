@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { Idea, OfferFacts, Pick } from '../../types'
 import { deliveryText, eurTight } from '../lib/format'
 import { priceEach } from '../../types/bulk'

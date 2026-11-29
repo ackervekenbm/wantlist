@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { describe, expect, it, vi } from 'vitest'
 import type { Idea } from '../../types'
 import { Partners, PROGRAMS, type PartnerProgram, type PartnerShop } from './index'

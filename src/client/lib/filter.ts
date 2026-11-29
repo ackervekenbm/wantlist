@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { Idea } from '../../types'
 
 /** The filter box: a case-insensitive match on the idea's words, title, preferences summary and pick titles. */

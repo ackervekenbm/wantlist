@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { ReactNode } from 'react'
 import type { ServerStatus } from '../../types'
 import { clockTime } from '../lib/format'

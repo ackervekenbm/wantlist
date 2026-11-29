@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { Availability, Idea, Pick } from '../../types'
 import { clockTime, eurTight, perUnitText, shortDate } from '../lib/format'
 import { priceEach } from '../../types/bulk'

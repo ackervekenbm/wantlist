@@ -47,6 +47,21 @@ is then built natively per arch (amd64 + arm64 runners, no QEMU) and combined
 into the multi-arch `ghcr.io/ackervekenbm/wantlist:latest` / `:<sha7>`.
 A green `check` and `smoke` are required to merge. There is no other test suite.
 
+## Copyright headers
+
+The repo is public but **all rights reserved**: there is no `LICENSE` file on
+purpose. Never add a licence, open-source or otherwise, without the owner.
+Every tracked `.ts`, `.tsx`, `.js`, `.mjs` and `.css` file starts with
+
+```ts
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+```
+
+(a `/* … */` block in CSS, after a shebang in scripts). `npm run lint` runs
+`scripts/check-headers.mjs`, which fails on a tracked file without it; `node
+scripts/check-headers.mjs --fix` adds it (files are checked once `git add`ed).
+
 ## Working docs stay out of the repo
 
 Plans, specs, design mockups and screenshots are working documents: write them

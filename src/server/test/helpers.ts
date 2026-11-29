@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

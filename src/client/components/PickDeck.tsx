@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useEffect, useRef, useState } from 'react'
 import type { Idea, Pick, PickPatch, Reaction } from '../../types'
 import { latestPicks } from '../lib/triage'

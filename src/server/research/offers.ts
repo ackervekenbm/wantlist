@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { FinalPick, HistoryPick, PickSupplier } from '../../types'
 
 // Offer/URL helpers shared by the pipeline steps: product-level de-duplication,

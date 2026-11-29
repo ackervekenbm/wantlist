@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useId, useState, type FormEvent } from 'react'
 import type { Idea, NewPurchase, Pick } from '../../types'
 import { deliveredPrice, freeDeliveryAt, priceEach } from '../../types/bulk'

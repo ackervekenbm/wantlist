@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { describe, expect, it } from 'vitest'
 import type { Delivery, OfferFacts, Purchase } from '../../types'
 import { idea, pick } from '../test/fakeApi'

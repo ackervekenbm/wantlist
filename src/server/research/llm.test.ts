@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { describe, expect, it } from 'vitest'
 import { ResearchError, msUntilMidnight, type FailureKind } from './errors'
 import { ModelRouter, type GenerateArgs, type LlmProvider } from './llm'

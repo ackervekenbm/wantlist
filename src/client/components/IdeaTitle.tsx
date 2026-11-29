@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { Idea } from '../../types'
 import { TITLE_MAX } from '../../types/limits'

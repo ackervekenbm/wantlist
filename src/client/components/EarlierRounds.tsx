@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useId, useState } from 'react'
 import type { Pick, PickPatch } from '../../types'
 import { ChevronIcon } from './icons'

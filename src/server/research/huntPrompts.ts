@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { BulkTier, Delivery, DeliveryKind, HuntTarget, OfferFacts, ResearchRequest } from '../../types'
 import { ResearchError } from './errors'
 import { isHttpUrl, normalizeUrl } from './offers'

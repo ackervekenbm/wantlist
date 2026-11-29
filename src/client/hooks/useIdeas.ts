@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { isCovered, type Idea, type IdeaMode, type IdeaPatch, type NewIdea, type NewPurchase, type Pick, PickPatch, type ServerStatus } from '../../types'
 import * as api from '../api'

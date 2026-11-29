@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useId, useState, type FormEvent } from 'react'
 import type { Pick } from '../../types'
 import { deliveryText, eurTight } from '../lib/format'

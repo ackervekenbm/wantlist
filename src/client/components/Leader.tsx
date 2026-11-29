@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useId, type ReactNode, type Ref } from 'react'
 
 /** Text, a dotted leader, then a figure: the receipt line the design is built on. */

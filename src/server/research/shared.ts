@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { PickSupplier } from '../../types'
 import { ResearchError } from './errors'
 import { fetchPage, type Page } from './http'
