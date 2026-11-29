@@ -12,7 +12,8 @@ COPY . .
 ARG COMMIT_SHA
 ARG BUILD_TIME
 ARG GITHUB_REPOSITORY
-RUN npm run build
+# Typecheck and lint (incl. the git-based header check) run in CI, not here.
+RUN npm run build:client && npm run build:server
 
 # --- runtime stage ---
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
