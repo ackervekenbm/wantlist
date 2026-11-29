@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 interface Props {

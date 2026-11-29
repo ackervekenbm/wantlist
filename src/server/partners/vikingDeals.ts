@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { PartnerDeal, PartnerProgram, PartnerShop } from './index'
 
 // shortcut: an unofficial, versioned endpoint (the public partner page reads it); when it changes,

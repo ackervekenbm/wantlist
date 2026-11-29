@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { BoughtPick, Delivery } from '../../types'
 
 const eur = new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' })

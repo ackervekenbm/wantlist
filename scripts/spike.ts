@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { loadEnv } from '../src/server/env'
 import { buildModelRouter } from '../src/server/research/chain'
 import { PipelineEngine } from '../src/server/research/pipeline'

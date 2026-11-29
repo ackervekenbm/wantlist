@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 // The colour theme: follow the system, or force light or dark. Stored per
 // device; localStorage can be missing or throw, and then the choice is simply
 // not remembered.

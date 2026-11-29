@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { Preferences } from '../../types'
 import { PREF_ITEM_CHARS, PREF_ITEMS_MAX } from '../../types/limits'

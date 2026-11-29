@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { describe, expect, it } from 'vitest'
 import { idea, modelHealth, pick, status } from '../test/fakeApi'
 import { isWorking, needOf, quotaResetAt, shownTitle } from './triage'

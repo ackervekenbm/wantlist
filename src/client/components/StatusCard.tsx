@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useId, type ReactNode } from 'react'
 import type { Idea, ServerStatus } from '../../types'
 import { RETRY_MAX_ATTEMPTS } from '../../types/limits'

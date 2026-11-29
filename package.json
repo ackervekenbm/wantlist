@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "build:client": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/check-headers.mjs",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { NewIdea } from '../../types'
 

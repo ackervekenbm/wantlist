@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { Idea, IdeaPatch, NewIdea, NewPurchase, PickPatch, ServerStatus } from '../types'
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {

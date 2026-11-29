@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import type { UrlStatus } from '../../types'
 import { isListingUrl, normalizeUrl } from './offers'
 import { decodeEntities, extractProductData, pageKindOf, type PageKind, type ProductData } from './product'

@@ -1,3 +1,6 @@
+/* Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+   All rights reserved. */
+
 /* Quote Slip design tokens, the source of truth for colour, type and shape
    (the font family adds the name @fontsource-variable registers). New styles
    use these, never hardcoded colours. Light by default, dark from the system

@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useState } from 'react'
 import { isCovered, type Idea, type IdeaPatch } from '../../types'
 import type { ListTab } from '../lib/route'

@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { OpenAiCompatProvider } from './openai'
 import { ResearchError } from './errors'

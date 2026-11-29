@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 import { useEffect, useRef, useState } from 'react'
 import { HomeScreen, Skeleton } from './components/HomeScreen'
 import { IdeaScreen } from './components/IdeaScreen'

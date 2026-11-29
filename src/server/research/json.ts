@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// All rights reserved.
+
 /**
  * Parses model output that should be JSON but may arrive wrapped in a code
  * fence or prose (weaker fallback models do this). Throws when nothing in it
