@@ -69,9 +69,9 @@ button{cursor:pointer}
   .shell[data-route="home"] .pane-right,
   .shell:not([data-route="home"]) .pane-left{display:none}
 }
-/* Installed on an iPhone the status bar edge is blurred a little past the safe area: keep the first row clear of it. */
+/* iOS 26 home-screen app: the system blurs a band below the status bar (scroll-view top edge effect, not CSS); 22 px + .top's 10 px puts the header 32 px clear. */
 @media (max-width:899.98px) and (display-mode:standalone){
-  .shell{padding-top:20px}
+  .shell{padding-top:22px}
 }
 /* From 900 px nothing moves between screens: a full-width top bar, the sidebar always, and the main area beside it. */
 @media (min-width:900px){
