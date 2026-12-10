@@ -467,3 +467,5 @@ textarea.input{resize:vertical;line-height:1.4}
 .skeleton{display:flex;flex-direction:column;gap:14px}
 .skeleton-card{height:110px;border-radius:16px;background:linear-gradient(90deg,var(--surface) 0%,var(--surface-2) 50%,var(--surface) 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
+/* iOS Safari zooms into any focused field under 16px and stays zoomed, so the page scrolls sideways. Only iOS needs it. */
+@supports (-webkit-touch-callout:none){input:not([type='checkbox']):not([type='radio']),select,textarea{font-size:16px!important}}
