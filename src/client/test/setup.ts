@@ -29,3 +29,7 @@ HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
   setTimeout(() => this.dispatchEvent(new Event('close')))
 }
 Element.prototype.scrollIntoView = function () {}
+
+// Tests run as a phone: jsdom 31.1 added matchMedia, and its 1024 px window would match the PC layout.
+window.matchMedia = (query: string) =>
+  ({ matches: false, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }) as MediaQueryList
