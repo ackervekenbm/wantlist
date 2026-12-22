@@ -213,6 +213,7 @@ export function createApp(opts: AppOptions): express.Express {
     if (id === null) return
     const idea = undoPurchase(db, id)
     if (!idea) return notFound(res)
+    if (idea.list === 'wanted' && idea.status === 'queued') worker.kick()
     res.json(show(idea))
   })
 
