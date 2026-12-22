@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express'
 import type { ApiKeyState, Condition, HuntTarget, Idea, IdeaList, IdeaMode, IdeaPatch, ModelHealth, NewIdea, Pick as OfferPick, PickPatch, Preferences, Reaction, ServerStatus } from '../types'
+import { cents } from '../types/bulk'
 import { PREF_ITEMS_MAX, PREF_ITEM_CHARS, PREF_SUMMARY_CHARS, QUANTITY_MAX, REASON_MAX, TITLE_MAX } from '../types/limits'
 import type { WlDb } from './db'
 import {
@@ -217,11 +218,6 @@ export function createApp(opts: AppOptions): express.Express {
     res.json(show(idea))
   })
 
-  /** Debug: run a worker pass now and wait for it. */
-  app.post('/api/worker/run', async (_req, res) => {
-    res.json(await worker.runOnce())
-  })
-
   app.use('/api', (_req, res) => notFound(res))
 
   serveClient(app, opts.clientDist)
@@ -284,7 +280,7 @@ function parseBudget(raw: unknown): number | null | string {
   if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0 || raw > MAX_BUDGET_EUR) {
     return `budget must be a number of euros between 0 and ${MAX_BUDGET_EUR}`
   }
-  return Math.round(raw * 100) / 100
+  return cents(raw)
 }
 
 function parseNotes(raw: unknown): string | null | { error: string } {
@@ -418,11 +414,11 @@ function parsePickPatch(body: unknown): PickPatch | string {
   }
   if (b.delivery !== undefined) {
     const d = b.delivery
-    const cents = typeof d === 'number' ? d * 100 : NaN
-    if (d !== null && !(cents >= 0 && cents <= DELIVERY_MAX * 100 && Math.abs(cents - Math.round(cents)) < 1e-6)) {
+    const inCents = typeof d === 'number' ? d * 100 : NaN
+    if (d !== null && !(inCents >= 0 && inCents <= DELIVERY_MAX * 100 && Math.abs(inCents - Math.round(inCents)) < 1e-6)) {
       return `delivery must be euros from 0 to ${DELIVERY_MAX}, in cents, or null`
     }
-    patch.delivery = d === null ? null : Math.round(cents) / 100
+    patch.delivery = d === null ? null : Math.round(inCents) / 100
   }
   if (Object.keys(patch).length === 0) return 'nothing to change'
   return patch

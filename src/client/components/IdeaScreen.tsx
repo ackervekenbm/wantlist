@@ -3,7 +3,7 @@
 
 import { Fragment, useState } from 'react'
 import { isCovered, type Idea, type Pick as PickT, type ServerStatus } from '../../types'
-import type { IdeasActions } from '../hooks/useIdeas'
+import { fire, type IdeasActions } from '../hooks/useIdeas'
 import { boughtLine, formatEur } from '../lib/format'
 import { exploreRounds, huntEyebrow, offersOf } from '../lib/hunt'
 import { latestPicks, shownTitle } from '../lib/triage'
@@ -261,12 +261,4 @@ export function IdeaScreen({ idea, status, onBack, actions }: Props) {
       </Sheet>
     </div>
   )
-}
-
-/**
- * For buttons: the hook already shows a failed request in the app's error
- * banner, so the rejection is handled here instead of escaping unhandled.
- */
-function fire(p: Promise<void>): void {
-  p.catch(() => {})
 }

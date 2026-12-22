@@ -2,6 +2,7 @@
 // All rights reserved.
 
 import type { Idea, PartnerOffer } from '../../types'
+import { cents } from '../../types/bulk'
 import { vikingDeals } from './vikingDeals'
 
 /** One deal a shop has in a program: a percentage of the item price back. */
@@ -44,8 +45,6 @@ export const PROGRAMS: readonly PartnerProgram[] = [vikingDeals]
 const DAY_MS = 24 * 60 * 60 * 1000
 const key = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 const bare = (host: string): string => host.toLowerCase().replace(/^www\./, '')
-const cents = (n: number): number => Math.round(n * 100) / 100
-
 function hostOf(url: string): string | null {
   try {
     return bare(new URL(url).hostname)

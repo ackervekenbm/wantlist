@@ -7,7 +7,6 @@ import type {
   HistoryPick,
   HuntTarget,
   IdeaMode,
-  Pass1Result,
   PickSupplier,
   Preferences,
   ResearchCandidate,
@@ -520,12 +519,12 @@ export function normalizePass1(
   raw: unknown,
   allowedUrls?: Set<string>,
   exclude?: (c: ResearchCandidate) => boolean,
-): Pass1Result {
-  const obj = raw as Partial<Pass1Result>
+): ResearchCandidate[] {
+  const obj = raw as { candidates?: ResearchCandidate[] }
   const allowedNorm = allowedUrls ? new Set([...allowedUrls].map(normalizeUrl)) : undefined
   const candidates = Array.isArray(obj.candidates) ? obj.candidates : []
   const seen = new Set<string>()
-  const cleaned = candidates
+  return candidates
     .map((c) => ({
       title: String(c?.title ?? '').trim(),
       shop: String(c?.shop ?? '').trim(),
@@ -543,12 +542,7 @@ export function normalizePass1(
     )
     // One URL is one product: a second candidate on the same page is the model guessing.
     .filter((c) => !seen.has(normalizeUrl(c.url)) && seen.add(normalizeUrl(c.url)))
-  return {
-    summary: '',
-    criteria: [],
-    candidates: cleaned.slice(0, MAX_CANDIDATES),
-    followUpQueries: [],
-  }
+    .slice(0, MAX_CANDIDATES)
 }
 
 // ---------------------------------------------------------------------------

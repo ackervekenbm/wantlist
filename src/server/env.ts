@@ -5,8 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 export function loadEnv(): void {
-  const root = process.env.WANTLIST_ROOT ?? process.cwd()
-  const file = path.join(root, '.env')
+  const file = path.resolve('.env')
   if (!fs.existsSync(file)) return
 
   const lines = fs.readFileSync(file, 'utf8').split('\n')

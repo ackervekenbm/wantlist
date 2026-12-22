@@ -26,6 +26,7 @@ import type {
   ResearchResult,
 } from '../types'
 import { isCovered } from '../types'
+import { cents } from '../types/bulk'
 import { parsePriceEur } from './research/product'
 
 export type WlDb = Database.Database
@@ -519,8 +520,6 @@ export function requeueIdea(
   })()
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100
-
 function insertPurchase(
   db: WlDb,
   idea: Idea,
@@ -529,7 +528,7 @@ function insertPurchase(
 ): void {
   const unit = idea.target?.unit ?? null
   const units = p.packs * (p.unitsPerPack ?? 1)
-  const perUnit = unit || units > 1 ? round2(p.paid / units) : null
+  const perUnit = unit || units > 1 ? cents(p.paid / units) : null
   db.prepare(
     `INSERT INTO purchases (idea_id, at, shop, url, title, packs, units_per_pack, unit_label, paid, per_unit)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,

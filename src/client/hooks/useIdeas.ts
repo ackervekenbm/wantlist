@@ -13,6 +13,14 @@ export const IDLE_POLL_MS = 60_000
 /** How long a removed idea can be brought back. */
 export const UNDO_MS = 6_000
 
+/**
+ * For buttons: the hook already shows a failed request in the app's error
+ * banner, so the rejection is handled here instead of escaping unhandled.
+ */
+export function fire(p: Promise<void>): void {
+  p.catch(() => {})
+}
+
 export interface IdeasState {
   ideas: Idea[]
   status: ServerStatus | null

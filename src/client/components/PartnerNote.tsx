@@ -2,6 +2,7 @@
 // All rights reserved.
 
 import type { PartnerOffer } from '../../types'
+import { cents } from '../../types/bulk'
 import { formatEur, percentText, shortDate } from '../lib/format'
 import { ExternalIcon } from './icons'
 
@@ -15,7 +16,7 @@ interface Props {
 export function PartnerNote({ partner, pay }: Props) {
   if (!partner) return null
   const varies = partner.percentMax > partner.percent
-  const after = pay !== null && partner.saving !== null ? Math.round((pay - partner.saving) * 100) / 100 : null
+  const after = pay !== null && partner.saving !== null ? cents(pay - partner.saving) : null
   return (
     <p className="partner">
       {after !== null ? `≈ ${formatEur(after)}${varies ? ' or less' : ''} after ${partner.program}` : partner.program}

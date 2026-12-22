@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import { isCovered, type Idea, type Pick as PickT } from '../../types'
-import type { IdeasActions } from '../hooks/useIdeas'
+import { fire, type IdeasActions } from '../hooks/useIdeas'
 import { bestOffer, exploreRounds, offersOf, unitOf } from '../lib/hunt'
 import { BoughtSheet } from './BoughtSheet'
 import { CoveredStub, YouPaid } from './CoveredStub'
@@ -36,9 +36,4 @@ export function HuntView({ idea, actions }: Props) {
       <BoughtSheet idea={idea} offer={buying} onClose={() => setBuying(null)} onSave={(input) => actions.buy(idea.id, input)} />
     </>
   )
-}
-
-/** The hook already shows a failed request in the app's error banner. */
-function fire(p: Promise<void>): void {
-  p.catch(() => {})
 }

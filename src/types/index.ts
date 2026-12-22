@@ -337,13 +337,6 @@ export interface ResearchCandidate {
   why?: string | null
 }
 
-export interface Pass1Result {
-  summary: string
-  criteria: string[]
-  candidates: ResearchCandidate[]
-  followUpQueries: string[]
-}
-
 export interface FinalPick {
   rank: number
   title: string
