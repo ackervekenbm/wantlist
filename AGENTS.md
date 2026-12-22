@@ -330,7 +330,8 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
 - `src/server/research/http.ts` — `fetchPage`: one GET (browser-like UA,
   nl-BE languages, 12 s, body capped at 1.5 MB; redirects are followed by hand
   and a hop to a private or reserved address is refused, so a page can't reach
-  the home network) gives liveness, the visible
+  the home network; reading the HTML is cut off after 2 s, so a malformed page
+  can't freeze the app) gives liveness, the visible
   text (page chrome dropped, `<main>` preferred) and the product data. Only
   404/410, a bounce to the home page, or a "not found" title count as
   **dead**; 401/403/429/5xx are bot walls or shop trouble and count as
