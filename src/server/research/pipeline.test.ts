@@ -158,7 +158,7 @@ describe('PipelineEngine', () => {
   it('reads every shortlisted page, so the verifier sees all eight candidates', async () => {
     const hits = Array.from({ length: 8 }, (_, i) => ({ title: `Fan ${i}`, url: `https://shop.be/fan-${i}`, snippet: '' }))
     const candidates = { candidates: hits.map((h) => ({ title: h.title, shop: 'Shop', url: h.url })) }
-    const model = new StepModel({ candidates })
+    const model = new StepModel({ candidates, verify: { picks: [] } })
     await engine(model, search(() => hits)).research({ ideaId: 1, text: 'a fan' })
     for (const h of hits) expect(model.verifyPrompt).toContain(`--- PAGE: ${h.url}`)
   })
@@ -310,15 +310,20 @@ describe('PipelineEngine', () => {
     expect(picks[0].title).toBe('Wahoo KICKR Headwind')
   })
 
-  it('falls back to the shortlist when verification keeps nothing', async () => {
+  it('shows nothing when verification rejects every candidate', async () => {
     const { picks } = await engine(new StepModel({ verify: { picks: [] } }), search(() => HITS)).research({
       ideaId: 1,
       text: 'fan',
     })
-    expect(picks.map((p) => [p.title, p.price])).toEqual([
-      ['Wahoo KICKR Headwind', 229],
-      ['Lasko fan', 59],
-    ])
+    expect(picks).toEqual([])
+  })
+
+  it.each([
+    ['no list', {}],
+    ['only made-up shop pages', { picks: [{ title: 'Ghost', why: 'w', suppliers: [{ shop: 'X', url: 'https://made-up.example/p', price: '1' }] }] }],
+  ])('asks the next model when a verify answer is unusable: %s', async (_, verify) => {
+    const { picks } = await engine(new StepModel({ verify }), search(() => HITS), [new StepModel({})]).research({ ideaId: 1, text: 'fan' })
+    expect(picks.map((p) => p.title)).toEqual(['Wahoo KICKR Headwind', 'Lasko fan'])
   })
 
   it('asks for rewording when the searches find nothing', async () => {
@@ -530,13 +535,13 @@ describe('PipelineEngine refine rounds', () => {
     expect(picks.map((p) => p.title)).toEqual(['Wahoo KICKR Headwind', 'Lasko fan'])
   })
 
-  it('falls back to the shortlist in a refine when the verifier returns nothing', async () => {
+  it('shows nothing in a refine when the verifier rejects everything', async () => {
     const { picks } = await engine(new StepModel({ verify: { picks: [] } }), search(() => HITS)).research({
       ideaId: 1,
       text: 'fan',
       history: history([shown({ round: 2, urls: ['https://old.be/1'] })]),
     })
-    expect(picks.map((p) => p.title)).toEqual(['Wahoo KICKR Headwind', 'Lasko fan'])
+    expect(picks).toEqual([])
   })
 
   it('stops with nothing new when the verifier only names repeats', async () => {
@@ -652,7 +657,7 @@ describe('PipelineEngine browsing and searching again', () => {
 
   it('stops once enough product pages are read', async () => {
     const hits = Array.from({ length: 6 }, (_, i) => ({ ...mirror(i), snippet: '' }))
-    const model = new StepModel({ candidates: { candidates: hits.map((h) => candidate(h)) } })
+    const model = new StepModel({ candidates: { candidates: hits.map((h) => candidate(h)) }, verify: { picks: [] } })
     await engine(model, search(() => hits)).research({ ideaId: 1, text: 'mirror' })
     expect(model.systems.some((s) => s.includes('search-again'))).toBe(false)
   })

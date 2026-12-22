@@ -18,7 +18,6 @@ import {
   type Exclusion,
   exclusionOf,
   isExcluded,
-  mergePicksByProduct,
   mergeSuppliers,
   normalizeUrl,
   primaryFields,
@@ -45,7 +44,6 @@ import {
   normalizePass1,
   normalizePass2,
   normalizePlan,
-  offer,
   QUERY_SCHEMA,
   QUERY_SYSTEM,
   shownForPrompt,
@@ -236,14 +234,19 @@ export class PipelineEngine implements ResearchEngine {
         schema: verifySchema(shown.length > 0),
         temperature: 0.3,
       },
-      (raw) => normalizePass2(raw, candidates, shown.length),
+      (raw) => {
+        const out = normalizePass2(raw, candidates, shown.length)
+        // An empty list says nothing fits. No list, or only entries that can't be used, is a bad answer: ask the next model.
+        const list = (raw as { picks?: unknown }).picks
+        const rejectedAll = Array.isArray(list) && list.length === 0
+        if (out.picks.length === 0 && out.repeats === 0 && !rejectedAll) {
+          throw new ResearchError('the verify answer has no usable pick', { kind: 'invalid' })
+        }
+        return out
+      },
     )
     let picks = verified.picks.filter((p) => !isExcluded(p, ex))
-    if (picks.length === 0) {
-      if (verified.repeats > 0 || verified.picks.length > 0) throw nothingNew()
-      // The verifier kept nothing at all: pass-1 candidates are already filtered, so they are new.
-      picks = this.fallbackFromPass1(candidates)
-    }
+    if (picks.length === 0 && (verified.repeats > 0 || verified.picks.length > 0)) throw nothingNew()
 
     step(`checking ${picks.reduce((n, p) => n + p.suppliers.length, 0)} offers at the shops`)
     progress('step 5: checking offers')
@@ -296,25 +299,6 @@ export class PipelineEngine implements ResearchEngine {
         if (!first) return []
         throw err === onlyRepeats ? new ResearchError(NOTHING_NEW, { kind: 'no-results' }) : err
       })
-  }
-
-  private fallbackFromPass1(candidates: ResearchCandidate[]): FinalPick[] {
-    return mergePicksByProduct(
-      candidates.map((c) => {
-        const suppliers = [offer(c.shop, c.url, c.price)]
-        return {
-          rank: 0,
-          title: c.title,
-          ...primaryFields(suppliers),
-          why: c.why ?? '',
-          caveat: null,
-          image: null,
-          rating: null,
-          suppliers,
-          sourceUrls: [],
-        }
-      }),
-    )
   }
 
   /**
