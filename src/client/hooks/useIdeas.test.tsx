@@ -64,3 +64,21 @@ describe('useIdeas reactions', () => {
     expect(result.current.ideas[0].picks[0].reaction).toBe('yes')
   })
 })
+
+describe('useIdeas removal', () => {
+  it('a poll that started before the delete does not bring the idea back', async () => {
+    const { fake, result } = await setup()
+    act(() => result.current.remove(1))
+    const release = fake.holdNextList()
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      // Ends the undo window: the delete goes out now.
+      window.dispatchEvent(new Event('pagehide'))
+    })
+    await act(async () => {
+      release()
+    })
+    expect(fake.writes()).toEqual([{ method: 'DELETE', path: '/api/ideas/1', body: undefined }])
+    expect(result.current.ideas).toEqual([])
+  })
+})
