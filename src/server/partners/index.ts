@@ -73,6 +73,8 @@ export interface PartnersOptions {
  */
 export class Partners {
   private loaded = new Map<PartnerProgram, PartnerShop[]>()
+  /** The partner shops per URL host: every poll asks for every offer, and matching walks the whole list. */
+  private readonly byHost = new Map<string, Array<{ program: PartnerProgram; shop: PartnerShop }>>()
   private timer: NodeJS.Timeout | null = null
 
   constructor(
@@ -94,6 +96,7 @@ export class Partners {
       try {
         const shops = await p.load(this.opts.fetch ?? fetch, today)
         this.loaded.set(p, shops)
+        this.byHost.clear()
         this.opts.log?.(`${p.name}: ${shops.length} partner shops`)
       } catch (err) {
         this.opts.log?.(`${p.name}: partner list not refreshed (${err instanceof Error ? err.message : String(err)})`)
@@ -113,14 +116,24 @@ export class Partners {
     this.timer = null
   }
 
+  private shopsAt(host: string): Array<{ program: PartnerProgram; shop: PartnerShop }> {
+    let found = this.byHost.get(host)
+    if (!found) {
+      found = [...this.loaded].flatMap(([program, shops]) => {
+        const shop = shops.find((s) => s.deals.length > 0 && shopMatches(s, host))
+        return shop ? [{ program, shop }] : []
+      })
+      this.byHost.set(host, found)
+    }
+    return found
+  }
+
   /** The best partner deal for a shop URL (highest guaranteed percentage), or null. */
   offerFor(url: string, price: number | null): PartnerOffer | null {
     const host = hostOf(url)
     if (!host) return null
     let best: PartnerOffer | null = null
-    for (const [program, shops] of this.loaded) {
-      const shop = shops.find((s) => s.deals.length > 0 && shopMatches(s, host))
-      if (!shop) continue
+    for (const { program, shop } of this.shopsAt(host)) {
       const percents = shop.deals.map((d) => d.percent)
       const percent = Math.min(...percents)
       if (best && percent <= best.percent) continue

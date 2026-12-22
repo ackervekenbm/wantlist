@@ -35,7 +35,6 @@ The prebuilt image, run from OMV's web UI. This is the reference setup.
          OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
          OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
          WORKER_INTERVAL_MS: ${WORKER_INTERVAL_MS:-}
-         WORKER_QUEUE_CAP: ${WORKER_QUEUE_CAP:-}
          PARTNER_PROGRAMS: ${PARTNER_PROGRAMS:-}
        volumes:
          - CHANGE_TO_COMPOSE_DATA_PATH/wantlist-data:/app/data

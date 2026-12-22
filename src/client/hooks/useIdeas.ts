@@ -114,6 +114,8 @@ export function useIdeas(): IdeasState & IdeasActions {
     clearTimeout(pending.timer)
     pendingDelete.current = null
     setRemoved(null)
+    // A write like any other: a poll already under way still holds this idea.
+    writeSeq.current++
     void api.deleteIdea(pending.id, { keepalive }).catch((err: Error) => setError(err.message))
   }, [])
 

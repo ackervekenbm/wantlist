@@ -207,7 +207,7 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   A PATCH with a `target` re-ranks the newest hunt round in place
   (`rerankHunt`), so a new quantity needs no run.
 - `src/server/worker.ts` — in-process worker with per-instance state. A pass
-  researches up to `WORKER_QUEUE_CAP` (default 3) **due** ideas, one at a time.
+  researches the **due** ideas one at a time, oldest first, until none is left.
   It sleeps until the earlier of the next scheduled retry or
   `WORKER_INTERVAL_MS` (default 15 min); adding, re-running or refining an idea
   calls `kick()`, and a kick during a pass queues a follow-up pass. Retry policy
@@ -231,7 +231,8 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   (`MAX_PASSES`): a category page's `links` go to the next shortlist, and with
   nothing left to browse the search-again step (`MORE_QUERIES_SYSTEM`, never a
   query already tried) searches again; a failing later pass only ends the loop →
-  verify (at most 12 read candidates, `MAX_VERIFY`) → **offer check**. It
+  verify (at most 12 read candidates, `MAX_VERIFY`; an empty list ends the
+  round with nothing to show, never the unverified shortlist) → **offer check**. It
   returns the brief (title + preferences, stored on the idea) with the round's
   picks.
   Exclusion: every product shown since the last reword, plus every one marked
@@ -292,8 +293,8 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
 - `src/server/research/llm.ts` — `LlmProvider` and `ModelRouter`, an ordered
   fallback chain. Per entry: `quota` benches it until the reported reset (an
   hour if none) and advances at once; `unavailable` (404 model, refused key)
-  benches it for a day; `transient` backs off on the same entry (max 3)
-  then advances; `invalid` advances; `blocked` fails the call.
+  benches it for a day; `transient` backs off on the same entry (max 3,
+  and never longer than `MAX_RETRY_WAIT_MS`, 60 s) then advances; `invalid` advances; `blocked` fails the call.
   `generate(args, parse)` runs the step's normalizer inside the router, so an
   answer the normalizer rejects (no queries, no candidate from the result set)
   tries the next model. All benched: wait if the earliest reset is ≤ 90 s
@@ -459,7 +460,7 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   reading. The 2.5-flash line is retired for new users: it 404s on
   `generateContent` though the models list still shows it. Serper's free signup
   is 2,500 one-time credits (6 months; one idea ≈ 2–4 searches); DuckDuckGo HTML
-  scraping was rejected (CAPTCHA for bots). Backoff on 429s, cap the queue,
+  scraping was rejected (CAPTCHA for bots). Backoff on 429s,
   surface errors per idea instead of failing the run.
 - research quality is only as good as the pass-1 prompt + acquired page text;
   the parsers deliberately **drop** anything unverifiable (invalid URLs,
