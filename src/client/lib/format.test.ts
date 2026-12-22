@@ -10,6 +10,14 @@ describe('clockTime', () => {
     expect(clockTime(new Date(2026, 10, 12, 15, 30).toISOString(), now)).toBe('15:30')
     expect(clockTime(new Date(2026, 10, 16, 15, 30).toISOString(), now)).toBe('Mon 15:30')
   })
+
+  it('gives the date once a weekday could mean another week', () => {
+    const now = new Date(2026, 10, 12, 9, 0)
+    expect(clockTime(new Date(2026, 10, 7, 15, 30).toISOString(), now)).toBe('Sat 15:30')
+    expect(clockTime(new Date(2026, 10, 5, 15, 30).toISOString(), now)).toBe('5 Nov')
+    expect(clockTime(new Date(2026, 7, 14, 15, 30).toISOString(), now)).toBe('14 Aug')
+    expect(clockTime(new Date(2026, 10, 19, 15, 30).toISOString(), now)).toBe('19 Nov')
+  })
 })
 
 describe('boughtLine and priceText', () => {
