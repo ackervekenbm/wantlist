@@ -52,6 +52,13 @@ describe('quotaResetAt', () => {
     expect(quotaResetAt(status({ models: [a, modelHealth({ id: 'c' })] }))).toBeNull()
     expect(quotaResetAt(status({ models: [] }))).toBeNull()
   })
+
+  it('counts only quota: a refused key does not come back by itself', () => {
+    const refused = modelHealth({ id: 'a', benchedUntil: '2026-11-12T07:00:00Z', reason: 'unavailable' })
+    const quota = modelHealth({ id: 'b', benchedUntil: '2026-11-12T08:00:00Z', reason: 'quota' })
+    expect(quotaResetAt(status({ models: [refused] }))).toBeNull()
+    expect(quotaResetAt(status({ models: [refused, quota] }))).toBe('2026-11-12T08:00:00Z')
+  })
 })
 
 describe('shownTitle', () => {

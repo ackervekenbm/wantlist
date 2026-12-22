@@ -2,7 +2,7 @@
 // All rights reserved.
 
 import type { ModelHealth, ModelSource, RateLimits } from '../../types'
-import { ResearchError, toResearchError } from './errors'
+import { MAX_RETRY_WAIT_MS, ResearchError, toResearchError } from './errors'
 
 export interface GenerateArgs {
   systemInstruction: string
@@ -55,7 +55,7 @@ interface Bench {
  * - quota: bench until the reported reset (or an hour) and advance at once.
  * - unavailable (model gone, key refused): bench for a day and advance.
  * - transient (5xx, network): exponential backoff on the same entry, up to
- *   MAX_ENTRY_RETRIES, then advance.
+ *   MAX_ENTRY_RETRIES, then advance; at once when it asks for a long pause.
  * - invalid (unparseable or unusable answer, including a `parse` rejection):
  *   advance; another model may answer properly.
  * - blocked (content refused): fail the call.
@@ -169,7 +169,7 @@ export class ModelRouter {
             break
           }
 
-          if (e.kind === 'transient' && attempt < MAX_ENTRY_RETRIES) {
+          if (e.kind === 'transient' && attempt < MAX_ENTRY_RETRIES && (e.retryAfterMs ?? 0) <= MAX_RETRY_WAIT_MS) {
             const base = e.retryAfterMs ?? this.backoffBaseMs * 2 ** attempt
             const jitter = 0.8 + Math.random() * 0.4
             this.onEvent(

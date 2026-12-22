@@ -293,8 +293,8 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
 - `src/server/research/llm.ts` — `LlmProvider` and `ModelRouter`, an ordered
   fallback chain. Per entry: `quota` benches it until the reported reset (an
   hour if none) and advances at once; `unavailable` (404 model, refused key)
-  benches it for a day; `transient` backs off on the same entry (max 3)
-  then advances; `invalid` advances; `blocked` fails the call.
+  benches it for a day; `transient` backs off on the same entry (max 3,
+  and never longer than `MAX_RETRY_WAIT_MS`, 60 s) then advances; `invalid` advances; `blocked` fails the call.
   `generate(args, parse)` runs the step's normalizer inside the router, so an
   answer the normalizer rejects (no queries, no candidate from the result set)
   tries the next model. All benched: wait if the earliest reset is ≤ 90 s
@@ -329,7 +329,9 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   thousands separator). Prices are numbers (EUR) everywhere from here on; rows
   stored before that still hold text and are parsed on read.
 - `src/server/research/http.ts` — `fetchPage`: one GET (browser-like UA,
-  nl-BE languages, 12 s, body capped at 1.5 MB) gives liveness, the visible
+  nl-BE languages, 12 s, body capped at 1.5 MB; redirects are followed by hand
+  and a hop to a private or reserved address is refused, so a page can't reach
+  the home network) gives liveness, the visible
   text (page chrome dropped, `<main>` preferred) and the product data. Only
   404/410, a bounce to the home page, or a "not found" title count as
   **dead**; 401/403/429/5xx are bot walls or shop trouble and count as
