@@ -1,6 +1,8 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // All rights reserved.
 
+import { lookup } from 'node:dns/promises'
+import { BlockList } from 'node:net'
 import type { UrlStatus } from '../../types'
 import { isListingUrl, normalizeUrl } from './offers'
 import { decodeEntities, extractProductData, pageKindOf, type PageKind, type ProductData } from './product'
@@ -8,7 +10,9 @@ import { decodeEntities, extractProductData, pageKindOf, type PageKind, type Pro
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
 
+/** For the whole redirect chain, body included. */
 const TIMEOUT_MS = 12_000
+const MAX_REDIRECTS = 10
 /** Product pages are large; the useful parts sit well inside this. Keeps a Pi's memory safe. */
 const MAX_BODY_BYTES = 1_500_000
 const MAX_TEXT_CHARS = 12_000
@@ -44,29 +48,24 @@ const UNKNOWN: Page = { status: 'unknown', title: '', text: '', product: null }
  */
 export async function fetchPage(url: string): Promise<Page> {
   let res: Response
+  let finalUrl: string
   try {
-    res = await fetch(url, {
-      method: 'GET',
-      redirect: 'follow',
-      headers: {
-        'User-Agent': UA,
-        Accept: 'text/html,application/xhtml+xml',
-        'Accept-Language': 'nl-BE,nl;q=0.9,fr-BE;q=0.8,en;q=0.7',
-      },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    })
+    ;({ res, finalUrl } = await getPublic(url))
   } catch {
     return UNKNOWN
   }
 
-  if (res.status === 404 || res.status === 410) return { ...UNKNOWN, status: 'dead' }
+  if (res.status === 404 || res.status === 410) {
+    void res.body?.cancel().catch(() => {})
+    return { ...UNKNOWN, status: 'dead' }
+  }
   // 401/403/429 are bot walls on big shops, 5xx is the shop's problem: the
   // product may well exist, so neither counts as dead.
   if (!res.ok) {
     void res.body?.cancel().catch(() => {})
     return UNKNOWN
   }
-  if (bouncedToHome(url, res)) {
+  if (bouncedToHome(url, finalUrl)) {
     void res.body?.cancel().catch(() => {})
     return { ...UNKNOWN, status: 'dead' }
   }
@@ -87,9 +86,9 @@ export async function fetchPage(url: string): Promise<Page> {
   if (looksNotFound(title)) return { ...UNKNOWN, status: 'dead' }
   const text = extractText(html)
   if (looksLikeBotCheck(title, text)) return UNKNOWN
-  let kind = isListingUrl(res.url || url) ? 'listing' : pageKindOf(html)
+  let kind = isListingUrl(finalUrl) ? 'listing' : pageKindOf(html)
   // A list's product data is its first entry's, not the page's.
-  let product = kind ? null : extractProductData(html, res.url || url)
+  let product = kind ? null : extractProductData(html, finalUrl)
   // A category page the shop did not mark up as one: no price of its own, one per product in the text.
   if (!product?.price && manyPrices(text)) {
     kind = 'listing'
@@ -101,9 +100,62 @@ export async function fetchPage(url: string): Promise<Page> {
     text,
     product,
     ...(kind && { kind }),
-    ...(kind === 'listing' && { links: listingLinks(html, res.url || url) }),
-    referrals: referralTargets(html, res.url || url),
+    ...(kind === 'listing' && { links: listingLinks(html, finalUrl) }),
+    referrals: referralTargets(html, finalUrl),
   }
+}
+
+/** Everything that is not the public internet: this machine, the home network, a tailnet, link-local and reserved ranges. */
+const PRIVATE = new BlockList()
+for (const range of [
+  '0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12',
+  '192.0.0.0/24', '192.168.0.0/16', '198.18.0.0/15', '224.0.0.0/4', '240.0.0.0/4',
+  '::/127', 'fc00::/7', 'fe80::/10', 'ff00::/8',
+]) {
+  const [net, bits] = range.split('/')
+  PRIVATE.addSubnet(net, Number(bits), net.includes(':') ? 'ipv6' : 'ipv4')
+}
+
+/** Throws unless every address behind the URL's host is public. */
+async function assertPublic(url: string): Promise<void> {
+  const host = new URL(url).hostname.replace(/^\[|\]$/g, '')
+  const addresses = await lookup(host, { all: true })
+  if (addresses.some((a) => PRIVATE.check(a.address, a.family === 6 ? 'ipv6' : 'ipv4'))) {
+    throw new Error(`${host} is not a public address`)
+  }
+}
+
+/**
+ * GET that follows redirects itself, so a web page can't send the server to
+ * a device on the home network: every hop's address is checked first.
+ * shortcut: fetch resolves the name again, so a DNS answer that changes in between slips through; pin the address if the app ever faces untrusted users.
+ */
+async function getPublic(url: string): Promise<{ res: Response; finalUrl: string }> {
+  const signal = AbortSignal.timeout(TIMEOUT_MS)
+  // A DNS lookup can't be aborted, so it races the time limit.
+  const timedOut = new Promise<never>((_, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason as Error), { once: true })
+  })
+  timedOut.catch(() => {})
+  let finalUrl = url
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    await Promise.race([assertPublic(finalUrl), timedOut])
+    const res = await fetch(finalUrl, {
+      method: 'GET',
+      redirect: 'manual',
+      headers: {
+        'User-Agent': UA,
+        Accept: 'text/html,application/xhtml+xml',
+        'Accept-Language': 'nl-BE,nl;q=0.9,fr-BE;q=0.8,en;q=0.7',
+      },
+      signal,
+    })
+    const location = [301, 302, 303, 307, 308].includes(res.status) ? res.headers.get('location') : null
+    if (!location) return { res, finalUrl }
+    void res.body?.cancel().catch(() => {})
+    finalUrl = new URL(location, finalUrl).href
+  }
+  throw new Error('too many redirects')
 }
 
 /** Distinct euro amounts that make a page with no price of its own a list: a product page with a few related items stays well below. */
@@ -202,15 +254,8 @@ export function referralTargets(html: string, pageUrl: string): string[] {
 }
 
 /** A removed product often redirects to the shop's home page instead of 404ing. */
-function bouncedToHome(requested: string, res: Response): boolean {
-  if (!res.redirected || !res.url) return false
-  try {
-    const from = new URL(requested)
-    const to = new URL(res.url)
-    return from.pathname.length > 1 && (to.pathname === '/' || to.pathname === '')
-  } catch {
-    return false
-  }
+function bouncedToHome(requested: string, finalUrl: string): boolean {
+  return new URL(requested).pathname.length > 1 && new URL(finalUrl).pathname === '/'
 }
 
 /** A "checking if you're human" page stands in for the shop page: nothing on it is the shop's. */

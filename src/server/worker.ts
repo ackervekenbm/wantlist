@@ -36,8 +36,6 @@ export interface WorkerOptions {
   engine: ResearchEngine | null
   /** Longest idle gap between passes; scheduled retries wake it earlier. */
   intervalMs: number
-  /** Ideas per pass. */
-  queueCap: number
   retry?: RetryPolicy
   log?: (line: string) => void
   now?: () => Date
@@ -54,7 +52,7 @@ export interface WorkerRunSummary {
 export type WorkerState = Pick<ServerStatus, 'running' | 'lastRunAt' | 'lastRunResult' | 'current'>
 
 export interface Worker {
-  /** One pass over the due queue. Resolves with what it did. */
+  /** Researches every due idea, oldest first. Resolves with what it did. */
   runOnce(): Promise<WorkerRunSummary>
   /**
    * Ask for a pass soon without waiting for it. When a pass is already
@@ -132,13 +130,14 @@ export function createWorker(opts: WorkerOptions): Worker {
     const engine = opts.engine
     if (!engine) return empty('research disabled (API keys missing); skipped')
 
-    const ids = dueIdeaIds(opts.db, opts.queueCap, now())
-    const summary = { ...empty(''), attempted: ids.length }
-
-    for (const id of ids) {
-      if (!claimIdea(opts.db, id)) continue
+    const summary = empty('')
+    // Looked up one at a time: an idea may be archived, deleted or added while an earlier one runs.
+    for (;;) {
+      const [id] = dueIdeaIds(opts.db, 1, now())
+      if (id === undefined || !claimIdea(opts.db, id)) break
       const idea = getIdea(opts.db, id)
-      if (!idea) continue
+      if (!idea) break
+      summary.attempted += 1
       state.current = { ideaId: id, step: 'starting' }
       log(`researching #${id}: ${idea.text.slice(0, 60)}`)
 

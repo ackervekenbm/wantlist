@@ -46,6 +46,9 @@ export class ResearchError extends Error {
   }
 }
 
+/** A source asking for a longer pause than this is not waited for: the next model, or the worker's retry, takes over. */
+export const MAX_RETRY_WAIT_MS = 60_000
+
 /** Anything thrown that is not a ResearchError is treated as a network-level flake. */
 export function toResearchError(err: unknown): ResearchError {
   if (err instanceof ResearchError) return err

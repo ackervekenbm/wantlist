@@ -4,24 +4,50 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { extractText, fetchPage, listingLinks, referralTargets } from './http'
 
+/** What each host name resolves to; anything else is a public address. */
+const dns = vi.hoisted(() => ({ hosts: {} as Record<string, string[]> }))
+vi.mock('node:dns/promises', () => ({
+  lookup: async (host: string) =>
+    (dns.hosts[host] ?? (/^[\d.]+$|:/.test(host) ? [host] : ['93.184.216.34'])).map((address) => ({
+      address,
+      family: address.includes(':') ? 6 : 4,
+    })),
+}))
+
 const URL_ = 'https://shop.be/nl/p/fan/123'
 
-function respond(body: string, init: ResponseInit & { url?: string; redirected?: boolean } = {}) {
+function respond(body: string, init: ResponseInit = {}) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => {
-      const res = new Response(body, {
-        status: init.status ?? 200,
-        headers: init.headers ?? { 'content-type': 'text/html; charset=utf-8' },
-      })
-      Object.defineProperty(res, 'url', { value: init.url ?? URL_ })
-      Object.defineProperty(res, 'redirected', { value: init.redirected ?? false })
-      return res
-    }),
+    vi.fn(
+      async () =>
+        new Response(body, {
+          status: init.status ?? 200,
+          headers: init.headers ?? { 'content-type': 'text/html; charset=utf-8' },
+        }),
+    ),
   )
 }
 
-afterEach(() => vi.unstubAllGlobals())
+/** A site where a string is a redirect to that location and a Response is the page there. */
+function site(answers: Record<string, string | Response>) {
+  const fetched: string[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      fetched.push(url)
+      const a = answers[url]
+      return typeof a === 'string' ? new Response(null, { status: 302, headers: { location: a } }) : (a ?? new Response('', { status: 404 }))
+    }),
+  )
+  return fetched
+}
+const html = (body: string) => new Response(body, { headers: { 'content-type': 'text/html' } })
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  dns.hosts = {}
+})
 
 describe('fetchPage', () => {
   it('returns text, title and product data for a live product page', async () => {
@@ -86,13 +112,58 @@ describe('fetchPage', () => {
   })
 
   it('calls a product page that bounced to the home page dead', async () => {
-    respond('<title>Welcome</title>', { redirected: true, url: 'https://shop.be/' })
+    site({ [URL_]: '/', 'https://shop.be/': html('<title>Welcome</title>') })
     expect((await fetchPage(URL_)).status).toBe('dead')
   })
 
   it('keeps a redirect to another product page live', async () => {
-    respond('<title>Fan v2</title>', { redirected: true, url: 'https://shop.be/nl/p/fan-v2/124' })
-    expect((await fetchPage(URL_)).status).toBe('live')
+    const fetched = site({ [URL_]: '/nl/p/fan-v2/124', 'https://shop.be/nl/p/fan-v2/124': html('<title>Fan v2</title>') })
+    expect(await fetchPage(URL_)).toMatchObject({ status: 'live', title: 'Fan v2' })
+    expect(fetched).toEqual([URL_, 'https://shop.be/nl/p/fan-v2/124'])
+  })
+
+  it('gives up on a redirect loop', async () => {
+    const fetched = site({ [URL_]: URL_ })
+    expect((await fetchPage(URL_)).status).toBe('unknown')
+    expect(fetched.length).toBeLessThanOrEqual(11)
+  })
+
+  it.each([
+    'http://192.168.1.1/x',
+    'http://10.0.0.2/x',
+    'http://172.20.0.3/x',
+    'http://127.0.0.1:3000/x',
+    'http://100.100.1.1/x',
+    'http://169.254.169.254/x',
+    'http://0.0.0.0/x',
+    'http://[::1]/x',
+    'http://[fd00::1]/x',
+    'http://[fe80::1]/x',
+    'http://[::ffff:192.168.1.1]/x',
+  ])('never requests %s, an address on the home network', async (url) => {
+    const fetched = site({ [url]: html('<title>Router</title>') })
+    expect(await fetchPage(url)).toMatchObject({ status: 'unknown', text: '' })
+    expect(fetched).toEqual([])
+  })
+
+  it('never requests a name when any of its addresses is private', async () => {
+    dns.hosts['nas.shop.be'] = ['93.184.216.34', '192.168.1.5']
+    const fetched = site({ 'https://nas.shop.be/x': html('<title>NAS</title>') })
+    expect((await fetchPage('https://nas.shop.be/x')).status).toBe('unknown')
+    expect(fetched).toEqual([])
+  })
+
+  it('stops at a redirect to the home network', async () => {
+    const fetched = site({ [URL_]: 'http://192.168.1.1/reboot', 'http://192.168.1.1/reboot': html('<title>Router</title>') })
+    expect((await fetchPage(URL_)).status).toBe('unknown')
+    expect(fetched).toEqual([URL_])
+  })
+
+  it('closes the body of a page that is gone', async () => {
+    const cancel = vi.fn()
+    site({ [URL_]: new Response(new ReadableStream({ cancel }), { status: 404 }) })
+    expect((await fetchPage(URL_)).status).toBe('dead')
+    expect(cancel).toHaveBeenCalled()
   })
 
   it('calls a bot check unknown, never a live page', async () => {
