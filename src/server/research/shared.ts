@@ -2,7 +2,7 @@
 // All rights reserved.
 
 import type { PickSupplier } from '../../types'
-import { ResearchError } from './errors'
+import { MAX_RETRY_WAIT_MS, ResearchError } from './errors'
 import { fetchPage, type Page } from './http'
 import { isListingUrl, normalizeUrl, type Exclusion } from './offers'
 import type { CandidateInputRow } from './prompts'
@@ -24,7 +24,12 @@ async function withRetry<T>(fn: () => Promise<T>, sleepFn?: Sleep): Promise<T> {
     try {
       return await fn()
     } catch (err) {
-      if (err instanceof ResearchError && err.kind === 'transient' && attempt < MAX_TRANSIENT_RETRIES) {
+      if (
+        err instanceof ResearchError &&
+        err.kind === 'transient' &&
+        attempt < MAX_TRANSIENT_RETRIES &&
+        (err.retryAfterMs ?? 0) <= MAX_RETRY_WAIT_MS
+      ) {
         const base = err.retryAfterMs ?? BACKOFF_BASE_MS * 2 ** attempt
         await sleep(Math.round(base * (0.8 + Math.random() * 0.4)))
         continue

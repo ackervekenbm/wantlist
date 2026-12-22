@@ -81,6 +81,20 @@ describe('Partners', () => {
     expect(p.offerFor('https://bol.com/x', 100)?.saving).toBe(2)
   })
 
+  it('matches a host against the partners once, until a list is refreshed', async () => {
+    let compared = 0
+    const bol = shop({})
+    Object.defineProperty(bol, 'names', { get: () => (compared++, ['bol']) })
+    const load = vi.fn(async () => [bol])
+    const p = await loaded(program('a', load))
+    expect(p.offerFor('https://bol.com/1', 100)?.saving).toBe(2)
+    expect(p.offerFor('https://www.bol.com/2', 50)?.saving).toBe(1)
+    expect(compared).toBe(1)
+    load.mockResolvedValueOnce([])
+    await p.refresh()
+    expect(p.offerFor('https://bol.com/1', 100)).toBeNull()
+  })
+
   it('fills every shop offer of an idea', async () => {
     const p = await loaded(program('a', async () => [shop({ names: ['bol'] })]))
     const supplier = (url: string) => ({ shop: 's', url, price: 10, availability: 'in_stock' as const, checked: true })

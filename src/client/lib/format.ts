@@ -11,10 +11,13 @@ export function formatEur(value: number): string {
   return Number.isInteger(value) ? eurWhole.format(value) : eur.format(value)
 }
 
-/** "14:30" today, "Mon 14:30" otherwise. */
+const WEEKDAY_MS = 6 * 24 * 60 * 60 * 1000
+
+/** "14:30" today, "Mon 14:30" within the week, "14 Aug" when a weekday could mean another week. */
 export function clockTime(iso: string, now = new Date()): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return 'later'
+  if (Math.abs(d.getTime() - now.getTime()) >= WEEKDAY_MS) return shortDate(iso)
   const sameDay = d.toDateString() === now.toDateString()
   return d.toLocaleString(
     'en-GB',
