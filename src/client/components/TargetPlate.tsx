@@ -11,6 +11,8 @@ interface Props {
   target: HuntTarget
   /** False while the hunt runs: the server refuses a target edit then. */
   editable: boolean
+  /** Offers for this target are on screen: a changed product then needs a new hunt, not just a save. */
+  hasOffers: boolean
   /** Bump to open the editor (Loosen the target). */
   editRequest: number
   /** `again` also queues a new hunt. */
@@ -30,7 +32,7 @@ function exclusions(exclude: string[]): string {
 }
 
 /** What the hunt looks for: product · variant (· condition unless new), the exclusions underneath; tap to edit. */
-export function TargetPlate({ target, editable, editRequest, onSave }: Props) {
+export function TargetPlate({ target, editable, hasOffers, editRequest, onSave }: Props) {
   const [open, setOpen] = useState(false)
   const [request, setRequest] = useState(editRequest)
   if (editRequest !== request) {
@@ -70,6 +72,7 @@ export function TargetPlate({ target, editable, editRequest, onSave }: Props) {
       <Sheet open={open} onClose={() => setOpen(false)} title="Edit target">
         <TargetForm
           target={target}
+          hasOffers={hasOffers}
           onCancel={() => setOpen(false)}
           onSave={async (t, again) => {
             await onSave(t, again)
@@ -81,7 +84,7 @@ export function TargetPlate({ target, editable, editRequest, onSave }: Props) {
   )
 }
 
-function TargetForm({ target, onCancel, onSave }: { target: HuntTarget; onCancel: () => void; onSave: Props['onSave'] }) {
+function TargetForm({ target, hasOffers, onCancel, onSave }: Pick<Props, 'target' | 'hasOffers' | 'onSave'> & { onCancel: () => void }) {
   const id = useId()
   const [product, setProduct] = useState(target.product)
   const [variant, setVariant] = useState(target.variant)
@@ -92,12 +95,16 @@ function TargetForm({ target, onCancel, onSave }: { target: HuntTarget; onCancel
   const qty = quantity.trim() === '' ? null : Number(quantity)
   const qtyOk = qty === null || (Number.isInteger(qty) && qty >= 1 && qty <= QUANTITY_MAX)
   const ok = !!product.trim() && qtyOk && !busy
+  const items = exclude.split('\n').map((s) => s.trim()).filter(Boolean)
+  // The offers in hand were matched against the old product; quantity and condition only re-rank them.
+  const mustHunt =
+    hasOffers &&
+    (product.trim() !== target.product || variant.trim() !== target.variant || items.join('\n') !== target.exclude.join('\n'))
 
   const save = async (again: boolean) => {
     if (!ok) return
     setBusy(true)
     try {
-      const items = exclude.split('\n').map((s) => s.trim()).filter(Boolean)
       const n = qty !== null && qty > 1 ? qty : null
       await onSave({ ...target, product: product.trim(), variant: variant.trim(), condition, exclude: items, quantity: n }, again)
     } catch {
@@ -107,7 +114,7 @@ function TargetForm({ target, onCancel, onSave }: { target: HuntTarget; onCancel
   }
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    void save(false)
+    void save(mustHunt)
   }
 
   return (
@@ -174,11 +181,13 @@ function TargetForm({ target, onCancel, onSave }: { target: HuntTarget; onCancel
         <button type="button" className="btn quiet" onClick={onCancel} disabled={busy}>
           Cancel
         </button>
-        <button type="button" className="btn" disabled={!ok} onClick={() => void save(true)}>
-          Save & hunt again
-        </button>
+        {!mustHunt && (
+          <button type="button" className="btn" disabled={!ok} onClick={() => void save(true)}>
+            Save & hunt again
+          </button>
+        )}
         <button type="submit" className="btn primary" disabled={!ok}>
-          Save
+          {mustHunt ? 'Save & hunt again' : 'Save'}
         </button>
       </div>
     </form>

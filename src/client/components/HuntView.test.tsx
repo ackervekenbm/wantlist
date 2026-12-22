@@ -107,12 +107,24 @@ describe('Hunt: the target plate', () => {
     const variant = sheet.getByRole('textbox', { name: 'Variant' })
     await user.clear(variant)
     await user.type(variant, '3 × 48 ml vial')
-    await user.click(sheet.getByRole('button', { name: 'Save' }))
+    // The offers in hand were matched against the old variant: only a new hunt can judge them.
+    expect(sheet.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
+    await user.type(variant, '{Enter}')
     await waitFor(() =>
       expect(api.writes()).toEqual([
         { method: 'PATCH', path: '/api/ideas/1', body: { target: { ...target, variant: '3 × 48 ml vial', quantity: null } } },
+        { method: 'POST', path: '/api/ideas/1/rerun', body: undefined },
       ]),
     )
+  })
+
+  it('keeps plain Save on a covered hunt, so an edit never wakes it', async () => {
+    const { api, user } = await open([feliway({ list: 'bought', status: 'done' })])
+    await user.click(pane().getByRole('button', { name: /Edit target/ }))
+    const sheet = within(await screen.findByRole('dialog', { name: 'Edit target' }))
+    await user.type(sheet.getByRole('textbox', { name: 'Variant' }), 's')
+    await user.click(sheet.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.writes().map((w) => w.method)).toEqual(['PATCH']))
   })
 })
 
