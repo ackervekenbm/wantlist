@@ -64,7 +64,7 @@ describe('normalizePass1', () => {
       ],
     }
     const result = normalizePass1(raw, allowed)
-    expect(result.candidates.map((c) => c.url)).toEqual([
+    expect(result.map((c) => c.url)).toEqual([
       'https://a.be/fan?utm_source=x',
       'https://b.eu/fan',
     ])
@@ -72,20 +72,17 @@ describe('normalizePass1', () => {
 
   it('drops candidates with missing or invalid urls', () => {
     const raw = {
-      summary: 'something',
-      criteria: ['a', 'b'],
       candidates: [
         { title: 'Good', shop: 'X', url: 'https://x.be/product', price: '19', why: 'nice' },
         { title: 'No url', shop: 'Y', url: 'not-a-url' },
         { title: 'Relative', shop: 'Z', url: '/product/2' },
         { title: 'Empty', shop: 'Q', url: '' },
       ],
-      followUpQueries: ['q1'],
     }
     const result = normalizePass1(raw)
-    expect(result.candidates).toHaveLength(1)
-    expect(result.candidates[0].title).toBe('Good')
-    expect(result.candidates[0].price).toBe('19')
+    expect(result).toHaveLength(1)
+    expect(result[0].title).toBe('Good')
+    expect(result[0].price).toBe('19')
   })
 
   it('keeps one candidate per URL', () => {
@@ -95,7 +92,7 @@ describe('normalizePass1', () => {
         { title: 'HGMD wetsteen', shop: 'bol', url: 'https://www.bol.com/be/nl/p/x/1?srsltid=a' },
       ],
     }
-    expect(normalizePass1(raw).candidates.map((c) => c.title)).toEqual(['Xemm wetsteen'])
+    expect(normalizePass1(raw).map((c) => c.title)).toEqual(['Xemm wetsteen'])
   })
 
   it('caps at MAX_CANDIDATES', () => {
@@ -105,7 +102,7 @@ describe('normalizePass1', () => {
       url: `https://example.com/p${i}`,
     }))
     const result = normalizePass1({ candidates })
-    expect(result.candidates).toHaveLength(MAX_CANDIDATES)
+    expect(result).toHaveLength(MAX_CANDIDATES)
   })
 })
 
@@ -304,7 +301,7 @@ describe('refine-round prompts', () => {
     const candidates = Array.from({ length: 7 }, (_, i) => ({ title: `p${i}`, shop: 's', url: `https://e.com/p${i}` }))
     const excluded = new Set(['p0', 'p1', 'p2'])
     const result = normalizePass1({ candidates }, undefined, (c) => excluded.has(c.title))
-    expect(result.candidates.map((c) => c.title)).toEqual(['p3', 'p4', 'p5', 'p6'])
+    expect(result.map((c) => c.title)).toEqual(['p3', 'p4', 'p5', 'p6'])
   })
 })
 

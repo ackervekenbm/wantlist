@@ -66,7 +66,6 @@ const MAX_VERIFY = 12
 export interface PipelineEngineOptions {
   router: ModelRouter
   search: SearchProvider
-  maxCandidatesToFetch?: number
   onProgress?: (message: string) => void
   /** Injectable sleep for tests (search retries). */
   sleep?: (ms: number) => Promise<void>
@@ -156,7 +155,6 @@ export class PipelineEngine implements ResearchEngine {
 
     // Shortlist, read, browse the category pages that turn up, search again: until enough product pages are read.
     const pageCache = new PageCache()
-    const maxFetch = this.opts.maxCandidatesToFetch ?? MAX_CANDIDATES
     const tried = [...plan.searchQueries]
     const offered = new Set<string>()
     const read: Array<{ candidate: ResearchCandidate; page: Page }> = []
@@ -170,8 +168,8 @@ export class PipelineEngine implements ResearchEngine {
         step(`shortlisting from ${fresh.length} results`)
         const shortlist = await this.shortlist(request, preferences, fresh, shown, ex, pass === 1)
         progress(`step 2: pass ${pass}, ${shortlist.length} candidates`)
-        step(`reading ${Math.min(shortlist.length, maxFetch)} pages`)
-        const opened = await mapLimit(shortlist.slice(0, maxFetch), PAGE_CONCURRENCY, async (candidate) => ({
+        step(`reading ${Math.min(shortlist.length, MAX_CANDIDATES)} pages`)
+        const opened = await mapLimit(shortlist.slice(0, MAX_CANDIDATES), PAGE_CONCURRENCY, async (candidate) => ({
           candidate,
           page: await pageCache.get(candidate.url),
         }))
@@ -284,15 +282,15 @@ export class PipelineEngine implements ResearchEngine {
           temperature: 0.3,
         },
         (raw) => {
-          const parsed = normalizePass1(raw, allowed, (c) => isExcluded(c, ex))
-          if (parsed.candidates.length === 0 && normalizePass1(raw, allowed).candidates.length > 0) {
+          const found = normalizePass1(raw, allowed, (c) => isExcluded(c, ex))
+          if (found.length === 0 && normalizePass1(raw, allowed).length > 0) {
             // Not no-results here: the router rethrows unknown kinds at once and would skip the chain.
             throw onlyRepeats
           }
-          if (parsed.candidates.length === 0) {
+          if (found.length === 0) {
             throw new ResearchError('no candidate used a URL from the search results', { kind: 'invalid' })
           }
-          return parsed.candidates
+          return found
         },
       )
       .catch((err: unknown) => {

@@ -3,7 +3,8 @@
 
 import { describe, expect, it } from 'vitest'
 import type { Availability, Delivery, FinalPick, HuntTarget } from '../../types'
-import { deliveredPrice, rankOffers } from './rank'
+import { deliveredPrice } from '../../types/bulk'
+import { rankOffers } from './rank'
 
 const free: Delivery = { kind: 'free', cost: null, threshold: null }
 const paid = (cost: number): Delivery => ({ kind: 'paid', cost, threshold: null })

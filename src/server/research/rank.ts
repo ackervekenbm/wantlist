@@ -2,14 +2,10 @@
 // All rights reserved.
 
 import type { FinalPick, HuntTarget, OfferFacts, OfferGroup } from '../../types'
-import { deliveredPrice, priceEach } from '../../types/bulk'
-
-export { deliveredPrice }
+import { cents, deliveredPrice, priceEach } from '../../types/bulk'
 
 /** EUR a partner program gives back on a price at a shop URL; 0 when none. */
 export type PartnerSaving = (url: string, price: number) => number
-
-const cents = (n: number): number => Math.round(n * 100) / 100
 
 const GROUP_ORDER: OfferGroup[] = ['best', 'exact', 'unavailable', 'mismatch']
 

@@ -4,7 +4,8 @@
 import type { BulkTier, Delivery } from './index'
 import { QUANTITY_MAX } from './limits'
 
-const cents = (n: number): number => Math.round(n * 100) / 100
+/** Euros rounded to whole cents. */
+export const cents = (n: number): number => Math.round(n * 100) / 100
 
 /** Item price plus delivery; null when either is not known. */
 export function deliveredPrice(price: number | null, d: Delivery): number | null {

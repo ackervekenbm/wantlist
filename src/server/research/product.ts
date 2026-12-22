@@ -2,6 +2,7 @@
 // All rights reserved.
 
 import type { Availability, Rating } from '../../types'
+import { cents } from '../../types/bulk'
 
 /**
  * What a shop page says about its product in machine-readable form:
@@ -81,7 +82,7 @@ export function pageKindOf(html: string): PageKind | null {
  * digits is a thousands separator ("1.299" = 1299). A range keeps its low end.
  */
 export function parsePriceEur(input: unknown): number | null {
-  if (typeof input === 'number') return Number.isFinite(input) && input > 0 ? round2(input) : null
+  if (typeof input === 'number') return Number.isFinite(input) && input > 0 ? cents(input) : null
   if (typeof input !== 'string') return null
   const m = /\d[\d.,\u00a0\u202f ]*/.exec(input)
   if (!m) return null
@@ -99,11 +100,7 @@ export function parsePriceEur(input: unknown): number | null {
     s = parts.length > 2 || tail.length === 3 ? parts.join('') : `${parts[0]}.${tail}`
   }
   const value = Number.parseFloat(s)
-  return Number.isFinite(value) && value > 0 ? round2(value) : null
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100
+  return Number.isFinite(value) && value > 0 ? cents(value) : null
 }
 
 // ---------------------------------------------------------------------------

@@ -11,7 +11,7 @@ export interface SearchResult {
 }
 
 export interface SearchProvider {
-  search(query: string, opts?: { region?: string }): Promise<SearchResult[]>
+  search(query: string): Promise<SearchResult[]>
 }
 
 const TIMEOUT_MS = 20_000
@@ -19,13 +19,13 @@ const TIMEOUT_MS = 20_000
 export class SerperProvider implements SearchProvider {
   constructor(private readonly apiKey: string) {}
 
-  async search(query: string, opts: { region?: string } = {}): Promise<SearchResult[]> {
+  async search(query: string): Promise<SearchResult[]> {
     let res: Response
     try {
       res = await fetch('https://google.serper.dev/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-API-KEY': this.apiKey },
-        body: JSON.stringify({ q: query, gl: opts.region ?? 'be', hl: 'nl', num: 10 }),
+        body: JSON.stringify({ q: query, gl: 'be', hl: 'nl', num: 10 }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       })
     } catch (err) {
