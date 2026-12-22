@@ -5,7 +5,7 @@ import { Fragment, useState } from 'react'
 import { isCovered, type Idea, type Pick as PickT, type ServerStatus } from '../../types'
 import type { IdeasActions } from '../hooks/useIdeas'
 import { boughtLine, formatEur } from '../lib/format'
-import { exploreRounds, huntEyebrow } from '../lib/hunt'
+import { exploreRounds, huntEyebrow, offersOf } from '../lib/hunt'
 import { latestPicks, shownTitle } from '../lib/triage'
 import { BackLink } from './BackLink'
 import { ExploreIcon, ExternalIcon, HuntIcon, MoreIcon } from './icons'
@@ -121,6 +121,7 @@ export function IdeaScreen({ idea, status, onBack, actions }: Props) {
         <TargetPlate
           target={idea.target}
           editable={!busy}
+          hasOffers={wanted && offersOf(idea).length > 0}
           editRequest={editRequest}
           onSave={async (target, again) => {
             await patch({ target })
