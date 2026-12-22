@@ -231,7 +231,8 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   (`MAX_PASSES`): a category page's `links` go to the next shortlist, and with
   nothing left to browse the search-again step (`MORE_QUERIES_SYSTEM`, never a
   query already tried) searches again; a failing later pass only ends the loop →
-  verify (at most 12 read candidates, `MAX_VERIFY`) → **offer check**. It
+  verify (at most 12 read candidates, `MAX_VERIFY`; an empty list ends the
+  round with nothing to show, never the unverified shortlist) → **offer check**. It
   returns the brief (title + preferences, stored on the idea) with the round's
   picks.
   Exclusion: every product shown since the last reword, plus every one marked
