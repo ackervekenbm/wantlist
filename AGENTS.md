@@ -328,7 +328,9 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   thousands separator). Prices are numbers (EUR) everywhere from here on; rows
   stored before that still hold text and are parsed on read.
 - `src/server/research/http.ts` — `fetchPage`: one GET (browser-like UA,
-  nl-BE languages, 12 s, body capped at 1.5 MB) gives liveness, the visible
+  nl-BE languages, 12 s, body capped at 1.5 MB; redirects are followed by hand
+  and a hop to a private or reserved address is refused, so a page can't reach
+  the home network) gives liveness, the visible
   text (page chrome dropped, `<main>` preferred) and the product data. Only
   404/410, a bounce to the home page, or a "not found" title count as
   **dead**; 401/403/429/5xx are bot walls or shop trouble and count as
