@@ -40,7 +40,6 @@ const worker = createWorker({
   db,
   engine,
   intervalMs: envInt('WORKER_INTERVAL_MS', 15 * 60 * 1000),
-  queueCap: envInt('WORKER_QUEUE_CAP', 3),
 })
 
 const app = createApp({

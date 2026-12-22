@@ -32,7 +32,7 @@ function engineOf(fn: (req: ResearchRequest) => Promise<ResearchResult>): Resear
 }
 
 function makeWorker(opts: Partial<WorkerOptions> & Pick<WorkerOptions, 'db' | 'engine'>) {
-  return createWorker({ intervalMs: 0, queueCap: 10, log: () => {}, now: () => NOW, ...opts })
+  return createWorker({ intervalMs: 0, log: () => {}, now: () => NOW, ...opts })
 }
 
 describe('retryAt', () => {
@@ -90,14 +90,29 @@ describe('worker', () => {
     expect(engine.calls[0]).toMatchObject({ text: 'shoes', budget: 99, notes: 'wide' })
   })
 
-  it('respects the per-pass cap', async () => {
+  it('works through everything that is due, also what is added on the way', async () => {
     const { db } = tempDb()
-    createIdea(db, 'a')
-    createIdea(db, 'b')
-    createIdea(db, 'c')
-    const engine = engineOf(async () => researchResult())
-    await makeWorker({ db, engine, queueCap: 2 }).runOnce()
-    expect(engine.calls).toHaveLength(2)
+    for (let i = 0; i < 5; i++) createIdea(db, `idea ${i}`)
+    const engine = engineOf(async () => {
+      if (engine.calls.length === 1) createIdea(db, 'late')
+      return researchResult()
+    })
+    const summary = await makeWorker({ db, engine }).runOnce()
+    expect(engine.calls.map((c) => c.text)).toEqual(['idea 0', 'idea 1', 'idea 2', 'idea 3', 'idea 4', 'late'])
+    expect(summary).toMatchObject({ attempted: 6, succeeded: 6 })
+  })
+
+  it('skips an idea archived while it waited its turn', async () => {
+    const { db } = tempDb()
+    createIdea(db, 'first')
+    const second = createIdea(db, 'second')
+    const engine = engineOf(async () => {
+      updateIdea(db, second, { list: 'archived' })
+      return researchResult()
+    })
+    await makeWorker({ db, engine }).runOnce()
+    expect(engine.calls.map((c) => c.text)).toEqual(['first'])
+    expect(getIdea(db, second)).toMatchObject({ list: 'archived', status: 'queued' })
   })
 
   it('schedules a retry for transient errors and keeps the idea queued', async () => {
