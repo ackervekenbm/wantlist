@@ -341,6 +341,15 @@ describe('PipelineEngine', () => {
     expect(provider.queries).toEqual(['a'])
   })
 
+  it('leaves a long pause asked for by search to the worker', async () => {
+    const provider = search(() => new ResearchError('search unavailable', { kind: 'transient', retryAfterMs: 3_600_000 }))
+    const err = (await engine(new StepModel({}), provider)
+      .research({ ideaId: 1, text: 'fan' })
+      .catch((e: unknown) => e)) as ResearchError
+    expect(err).toMatchObject({ kind: 'transient', retryAfterMs: 3_600_000 })
+    expect(provider.queries).toHaveLength(1)
+  })
+
   it('tolerates one failing query when others return results', async () => {
     const plan = { summary: '', criteria: [], searchQueries: ['broken', 'works'] }
     const provider = search((q) => (q === 'broken' ? new ResearchError('bad query', { kind: 'invalid' }) : HITS))
