@@ -3,6 +3,7 @@
 
 import { lookup } from 'node:dns/promises'
 import { BlockList } from 'node:net'
+import { runInNewContext } from 'node:vm'
 import type { UrlStatus } from '../../types'
 import { isListingUrl, normalizeUrl } from './offers'
 import { decodeEntities, extractProductData, pageKindOf, type PageKind, type ProductData } from './product'
@@ -13,6 +14,8 @@ const UA =
 /** For the whole redirect chain, body included. */
 const TIMEOUT_MS = 12_000
 const MAX_REDIRECTS = 10
+/** A normal page takes well under 100 ms; a malformed one can take minutes and would freeze the whole app. */
+const READ_TIMEOUT_MS = 2_000
 /** Product pages are large; the useful parts sit well inside this. Keeps a Pi's memory safe. */
 const MAX_BODY_BYTES = 1_500_000
 const MAX_TEXT_CHARS = 12_000
@@ -82,6 +85,15 @@ export async function fetchPage(url: string): Promise<Page> {
   } catch {
     return { ...UNKNOWN, status: 'live' }
   }
+  try {
+    // Only vm can interrupt a running regex; it is a stopwatch here, not a sandbox.
+    return runInNewContext('read()', { read: () => readPage(html, finalUrl) }, { timeout: READ_TIMEOUT_MS }) as Page
+  } catch {
+    return UNKNOWN
+  }
+}
+
+function readPage(html: string, finalUrl: string): Page {
   const title = extractTitle(html)
   if (looksNotFound(title)) return { ...UNKNOWN, status: 'dead' }
   const text = extractText(html)

@@ -188,6 +188,11 @@ describe('fetchPage', () => {
     expect(await fetchPage(URL_)).toMatchObject({ status: 'live', text: '', product: null })
   })
 
+  it('gives up on a page that takes too long to read', async () => {
+    respond('<svg '.repeat(60_000))
+    expect(await fetchPage(URL_)).toMatchObject({ status: 'unknown', text: '' })
+  }, 30_000)
+
   it('stops reading huge pages', async () => {
     respond(`<title>Big</title><p>${'x'.repeat(3_000_000)}</p>`)
     const page = await fetchPage(URL_)
