@@ -144,6 +144,15 @@ describe('ModelRouter', () => {
     expect(err.message).toBe('bad json from b')
   })
 
+  it('moves on instead of waiting when a model asks for a long pause', async () => {
+    const a = new FakeProvider('a', () => fail('transient', 3_600_000))
+    const b = new FakeProvider('b', () => ({ ok: 2 }))
+    const router = makeRouter([a, b])
+    await expect(router.generate(ARGS)).resolves.toEqual({ ok: 2 })
+    expect(a.calls).toBe(1)
+    expect(router.sleeps).toEqual([])
+  })
+
   it('waits out a short rate limit when every model is benched', async () => {
     const clock = { now: 0 }
     const a = new FakeProvider('a', (call) => (call === 1 ? fail('quota', 30_000) : { ok: 1 }))

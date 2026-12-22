@@ -292,8 +292,8 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
 - `src/server/research/llm.ts` — `LlmProvider` and `ModelRouter`, an ordered
   fallback chain. Per entry: `quota` benches it until the reported reset (an
   hour if none) and advances at once; `unavailable` (404 model, refused key)
-  benches it for a day; `transient` backs off on the same entry (max 3)
-  then advances; `invalid` advances; `blocked` fails the call.
+  benches it for a day; `transient` backs off on the same entry (max 3,
+  and never longer than `MAX_RETRY_WAIT_MS`, 60 s) then advances; `invalid` advances; `blocked` fails the call.
   `generate(args, parse)` runs the step's normalizer inside the router, so an
   answer the normalizer rejects (no queries, no candidate from the result set)
   tries the next model. All benched: wait if the earliest reset is ≤ 90 s
