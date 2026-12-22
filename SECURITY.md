@@ -25,7 +25,8 @@ when judging impact:
   keys) come only from the environment. They are never stored in the
   database, sent to the browser, or written to logs.
 - **The server fetches web pages** found by the search step (shop pages, to
-  check price and stock), with a timeout and a size cap.
+  check price and stock), with a timeout and a size cap. It refuses private
+  and reserved addresses, also after a redirect.
 - **The database** (SQLite in `/app/data`) holds ideas, picks and reactions.
 
 Reports about exposing the app to the internet without authentication are

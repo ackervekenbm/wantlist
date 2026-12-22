@@ -333,6 +333,15 @@ describe('hunt routes', () => {
     await api.delete('/api/purchases/9999').expect(404)
   })
 
+  it('wakes the worker when an undone purchase leaves research queued', async () => {
+    const { db, worker, api } = setup()
+    const id = createIdea(db, 'fan')
+    const bought = await api.post(`/api/ideas/${id}/purchases`).send({ pickId: null, paid: 5, refill: false }).expect(201)
+    expect(worker.kick).not.toHaveBeenCalled()
+    await api.delete(`/api/purchases/${bought.body.purchases[0].id}`).expect(200)
+    expect(worker.kick).toHaveBeenCalledOnce()
+  })
+
   it('running low queues a covered idea once, then 409', async () => {
     const { db, api, worker } = setup()
     const id = seedDone(db)
