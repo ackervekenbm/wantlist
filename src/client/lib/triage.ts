@@ -32,11 +32,11 @@ export function isWorking(idea: Idea): boolean {
   return idea.list === 'wanted' && (idea.status === 'queued' || idea.status === 'researching')
 }
 
-/** When every model is out of quota, the earliest reset (ISO-8601); else null. */
+/** When no model can answer, the earliest quota reset (ISO-8601); null when one can, or when only refused keys or unknown models are left. */
 export function quotaResetAt(status: ServerStatus): string | null {
-  const benched = status.models.map((m) => m.benchedUntil)
-  if (benched.length === 0 || benched.some((b) => !b)) return null
-  return (benched as string[]).sort()[0]
+  if (status.models.some((m) => !m.benchedUntil)) return null
+  const resets = status.models.filter((m) => m.reason === 'quota').map((m) => m.benchedUntil as string)
+  return resets.sort()[0] ?? null
 }
 
 /** The title an idea shows: the model's (or yours) once researched, else what you typed. */
