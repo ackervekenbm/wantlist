@@ -207,7 +207,7 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   A PATCH with a `target` re-ranks the newest hunt round in place
   (`rerankHunt`), so a new quantity needs no run.
 - `src/server/worker.ts` — in-process worker with per-instance state. A pass
-  researches up to `WORKER_QUEUE_CAP` (default 3) **due** ideas, one at a time.
+  researches the **due** ideas one at a time, oldest first, until none is left.
   It sleeps until the earlier of the next scheduled retry or
   `WORKER_INTERVAL_MS` (default 15 min); adding, re-running or refining an idea
   calls `kick()`, and a kick during a pass queues a follow-up pass. Retry policy
@@ -456,7 +456,7 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   reading. The 2.5-flash line is retired for new users: it 404s on
   `generateContent` though the models list still shows it. Serper's free signup
   is 2,500 one-time credits (6 months; one idea ≈ 2–4 searches); DuckDuckGo HTML
-  scraping was rejected (CAPTCHA for bots). Backoff on 429s, cap the queue,
+  scraping was rejected (CAPTCHA for bots). Backoff on 429s,
   surface errors per idea instead of failing the run.
 - research quality is only as good as the pass-1 prompt + acquired page text;
   the parsers deliberately **drop** anything unverifiable (invalid URLs,
