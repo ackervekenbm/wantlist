@@ -27,7 +27,7 @@ import {
   undoPurchase,
   updateIdea,
 } from './db'
-import { hostGuard } from './guard'
+import { hostGuard, jsonPostsOnly } from './guard'
 import type { Partners } from './partners'
 import { rankOffers } from './research/rank'
 import type { Worker } from './worker'
@@ -64,6 +64,7 @@ export function createApp(opts: AppOptions): express.Express {
   const saving = (url: string, price: number) => opts.partners?.saving?.(url, price) ?? 0
   const rankFor = (offers: OfferPick[], idea: Idea) => rankOffers(offers, idea.target ?? ANY_TARGET, saving)
   app.use(hostGuard(opts.allowedHosts))
+  app.use(jsonPostsOnly)
   app.use(express.json({ limit: '16kb' }))
 
   app.get('/api/health', (_req, res) => {
