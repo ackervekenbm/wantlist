@@ -128,7 +128,7 @@ export class Partners {
   }
 
   /** The best partner deal for a shop URL (highest guaranteed percentage), or null. */
-  offerFor(url: string, price: number | null): PartnerOffer | null {
+  offerFor(url: string): PartnerOffer | null {
     const host = hostOf(url)
     if (!host) return null
     let best: PartnerOffer | null = null
@@ -141,7 +141,6 @@ export class Partners {
         program: program.name,
         percent,
         percentMax: Math.max(...percents),
-        saving: price === null ? null : cents((price * percent) / 100),
         scope: one?.scope ?? null,
         until: one?.until ?? null,
         link: shop.link,
@@ -152,7 +151,7 @@ export class Partners {
 
   /** EUR back on a price at a shop URL, at the lowest rate: what ranking may count on. */
   saving(url: string, price: number): number {
-    return this.offerFor(url, price)?.saving ?? 0
+    return cents((price * (this.offerFor(url)?.percent ?? 0)) / 100)
   }
 
   /** The idea with each shop offer's partner deal filled in. */
@@ -162,7 +161,7 @@ export class Partners {
       ...idea,
       picks: idea.picks.map((p) => ({
         ...p,
-        suppliers: p.suppliers.map((s) => ({ ...s, partner: this.offerFor(s.url, s.price) })),
+        suppliers: p.suppliers.map((s) => ({ ...s, partner: this.offerFor(s.url) })),
       })),
     }
   }

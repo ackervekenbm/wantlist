@@ -309,7 +309,7 @@ describe('Hunt: the mode switch', () => {
 
 describe('Hunt: partner deals', () => {
   it('shows the price after the partner discount and links through the partner page', async () => {
-    const partner = { program: 'Viking Deals', percent: 2, percentMax: 2, saving: 1.2, scope: 'All purchases', until: '2026-11-30', link: 'https://mobilevikings.be/en/viking-deals/partners/zooplus/' }
+    const partner = { program: 'Viking Deals', percent: 2, percentMax: 2, scope: 'All purchases', until: '2026-11-30', link: 'https://mobilevikings.be/en/viking-deals/partners/zooplus/' }
     const [best, ...rest] = offers
     const withDeal = { ...best!, suppliers: best!.suppliers.map((s) => ({ ...s, partner })) }
     await open([feliway({ picks: [withDeal, ...rest] })])
@@ -317,6 +317,24 @@ describe('Hunt: partner deals', () => {
     expect(slip).toHaveTextContent('≈ € 58,75 after Viking Deals · 2% back on all purchases, until 30 Nov')
     expect(within(slip).getByRole('link', { name: /Open via Viking Deals/ })).toHaveAttribute('href', partner.link)
     expect(pane().getAllByRole('link', { name: /Open via/ })).toHaveLength(1)
+  })
+
+  it('counts the discount on every item bought, not on delivery', async () => {
+    const partner = { program: 'Viking Deals', percent: 5, percentMax: 5, scope: null, until: null, link: 'https://partner.example/x' }
+    const deal = (o: Pick) => ({ ...o, suppliers: o.suppliers.map((s) => ({ ...s, partner })) })
+    await open([
+      feliway({
+        target: { product: 'Illy coffee beans', variant: '250g tin', condition: 'new', exclude: [], unit: null, quantity: 12 },
+        picks: [
+          deal(offer(21, 'Cafe du Jour', 6.59, { delivery: { kind: 'paid', cost: 5, threshold: null }, delivered: 84.08, perUnit: 7.01, group: 'best' })),
+          deal(offer(22, 'Koffiehuis', 7, { delivery: { kind: 'unknown', cost: null, threshold: null }, delivered: null, perUnit: null, bulk: [{ min: 6, each: 6.75, percentOff: null }] })),
+        ],
+      }),
+    ])
+    // 12 × 6,59 = 79,08; 5% of that is 3,95.
+    expect(pane().getByRole('group', { name: 'Best real offer' })).toHaveTextContent('≈ € 80,13 after Viking Deals')
+    // 12 × 6,75 = 81, delivery not known.
+    expect(pane().getByRole('list', { name: 'Other shops' })).toHaveTextContent('≈ € 76,95 after Viking Deals')
   })
 })
 

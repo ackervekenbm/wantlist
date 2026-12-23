@@ -436,7 +436,7 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   and only logs. A shop URL matches by host (or subdomain), else when a name
   equals the bare host or its first label (`bol-com` ~ `bol.com`, `coolblue`
   ~ `coolblue.be`). `offerFor` gives the `PartnerOffer` (lowest and highest
-  percent, EUR `saving` at the lowest, scope and end date only for a single
+  percent, scope and end date only for a single
   deal); with two programs the higher guaranteed rate wins. `app.ts` fills
   `supplier.partner` on every idea it serves (`withPartners`), never stored;
   the engine gets `partnerSaving`, which `rankOffers` subtracts from the
