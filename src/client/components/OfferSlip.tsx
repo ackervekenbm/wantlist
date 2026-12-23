@@ -114,7 +114,7 @@ export function OfferSlip({ idea, best, unit, onBought, onDelivery }: Props) {
             </span>
           </div>
         )}
-        <PartnerNote partner={best.suppliers[0]?.partner} pay={pay} />
+        <PartnerNote partner={best.suppliers[0]?.partner} items={items} pay={pay} />
         {(vs || idea.purchases.length === 0) && (
           <p className="vs">
             {vs ? (

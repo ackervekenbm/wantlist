@@ -32,14 +32,14 @@ describe('Partners', () => {
         shop({ names: ['coolblue'], link: 'https://a/coolblue/' }),
       ]),
     )
-    expect(p.offerFor('https://nl.fnac.be/x', 100)?.link).toBe('https://a/fnac/')
-    expect(p.offerFor('https://www.bol.com/be/nl/p/1', 100)?.link).toBe('https://a/bol/')
-    expect(p.offerFor('https://www.coolblue.be/nl/1', 100)?.link).toBe('https://a/coolblue/')
-    expect(p.offerFor('https://www.krefel.be/x', 100)).toBeNull()
-    expect(p.offerFor('not a url', 100)).toBeNull()
+    expect(p.offerFor('https://nl.fnac.be/x')?.link).toBe('https://a/fnac/')
+    expect(p.offerFor('https://www.bol.com/be/nl/p/1')?.link).toBe('https://a/bol/')
+    expect(p.offerFor('https://www.coolblue.be/nl/1')?.link).toBe('https://a/coolblue/')
+    expect(p.offerFor('https://www.krefel.be/x')).toBeNull()
+    expect(p.offerFor('not a url')).toBeNull()
   })
 
-  it('gives the lowest and highest rate, the saving at the lowest, and the scope only for a single deal', async () => {
+  it('gives the lowest and highest rate, saves at the lowest, and the scope only for a single deal', async () => {
     const p = await loaded(
       program('a', async () => [
         shop({
@@ -52,11 +52,12 @@ describe('Partners', () => {
         shop({ names: ['hema'], deals: [{ percent: 3, scope: 'All purchases', until: '2026-12-24' }] }),
       ]),
     )
-    expect(p.offerFor('https://bol.com/x', 129)).toEqual({
-      program: 'A', percent: 1.5, percentMax: 2.5, saving: 1.94, scope: null, until: null, link: 'https://partner.example/shop/',
+    expect(p.offerFor('https://bol.com/x')).toEqual({
+      program: 'A', percent: 1.5, percentMax: 2.5, scope: null, until: null, link: 'https://partner.example/shop/',
     })
-    expect(p.offerFor('https://hema.com/x', null)).toMatchObject({ percent: 3, percentMax: 3, saving: null, scope: 'All purchases', until: '2026-12-24' })
+    expect(p.offerFor('https://hema.com/x')).toMatchObject({ percent: 3, percentMax: 3, scope: 'All purchases', until: '2026-12-24' })
     expect(p.saving('https://hema.com/x', 50)).toBe(1.5)
+    expect(p.saving('https://bol.com/x', 129)).toBe(1.94)
     expect(p.saving('https://other.be/x', 50)).toBe(0)
   })
 
@@ -65,7 +66,7 @@ describe('Partners', () => {
       program('a', async () => [shop({ names: ['bol'] })]),
       program('b', async () => [shop({ names: ['bol'], deals: [{ percent: 3, scope: '', until: null }] })]),
     )
-    expect(p.offerFor('https://bol.com/x', 100)).toMatchObject({ program: 'B', saving: 3 })
+    expect(p.offerFor('https://bol.com/x')).toMatchObject({ program: 'B', percent: 3 })
   })
 
   it('keeps the last list when a refresh fails, and has none before the first success', async () => {
@@ -73,12 +74,12 @@ describe('Partners', () => {
     const log = vi.fn()
     const p = new Partners([program('a', load)], { log })
     await p.refresh()
-    expect(p.offerFor('https://bol.com/x', 100)).toBeNull()
+    expect(p.offerFor('https://bol.com/x')).toBeNull()
     expect(log).toHaveBeenCalledWith('A: partner list not refreshed (down)')
     load.mockResolvedValueOnce([shop({ names: ['bol'] })]).mockRejectedValueOnce(new Error('down again'))
     await p.refresh()
     await p.refresh()
-    expect(p.offerFor('https://bol.com/x', 100)?.saving).toBe(2)
+    expect(p.offerFor('https://bol.com/x')?.percent).toBe(2)
   })
 
   it('matches a host against the partners once, until a list is refreshed', async () => {
@@ -87,12 +88,12 @@ describe('Partners', () => {
     Object.defineProperty(bol, 'names', { get: () => (compared++, ['bol']) })
     const load = vi.fn(async () => [bol])
     const p = await loaded(program('a', load))
-    expect(p.offerFor('https://bol.com/1', 100)?.saving).toBe(2)
-    expect(p.offerFor('https://www.bol.com/2', 50)?.saving).toBe(1)
+    expect(p.saving('https://bol.com/1', 100)).toBe(2)
+    expect(p.saving('https://www.bol.com/2', 50)).toBe(1)
     expect(compared).toBe(1)
     load.mockResolvedValueOnce([])
     await p.refresh()
-    expect(p.offerFor('https://bol.com/1', 100)).toBeNull()
+    expect(p.offerFor('https://bol.com/1')).toBeNull()
   })
 
   it('fills every shop offer of an idea', async () => {
@@ -100,7 +101,7 @@ describe('Partners', () => {
     const supplier = (url: string) => ({ shop: 's', url, price: 10, availability: 'in_stock' as const, checked: true })
     const idea = { picks: [{ suppliers: [supplier('https://bol.com/1'), supplier('https://x.be/1')] }] } as unknown as Idea
     const [s1, s2] = p.withPartners(idea).picks[0]?.suppliers ?? []
-    expect(s1?.partner).toMatchObject({ program: 'A', saving: 0.2 })
+    expect(s1?.partner).toMatchObject({ program: 'A', percent: 2 })
     expect(s2?.partner).toBeNull()
   })
 
