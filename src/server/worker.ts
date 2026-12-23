@@ -11,6 +11,7 @@ import {
   getIdea,
   huntSources,
   nextScheduledAttempt,
+  recoverInterrupted,
 } from './db'
 import { ResearchError } from './research/errors'
 import { buildHistory } from './history'
@@ -130,6 +131,8 @@ export function createWorker(opts: WorkerOptions): Worker {
     const engine = opts.engine
     if (!engine) return empty('research disabled (API keys missing); skipped')
 
+    // Passes never overlap, so an idea still `researching` is one the last pass could not save.
+    recoverInterrupted(opts.db)
     const summary = empty('')
     // Looked up one at a time: an idea may be archived, deleted or added while an earlier one runs.
     for (;;) {

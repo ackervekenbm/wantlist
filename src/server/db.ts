@@ -729,8 +729,9 @@ export function rerankHunt(db: WlDb, id: number, rank: (offers: Pick[], idea: Id
 }
 
 /**
- * After a crash or restart nothing is researching: anything left in that
- * state was interrupted, so it goes back to the queue.
+ * After a restart, and between two passes of the worker, nothing is
+ * researching: anything left in that state was interrupted or could not be
+ * saved, so it goes back to the queue.
  */
 export function recoverInterrupted(db: WlDb): number {
   return db.prepare(`UPDATE ideas SET status = 'queued' WHERE status = 'researching'`).run().changes
