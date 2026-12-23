@@ -439,7 +439,7 @@ describe('hunt routes', () => {
 
 describe('partner deals', () => {
   it('fills each shop offer with its partner deal in the list and the single idea', async () => {
-    const partner = { program: 'Viking Deals', percent: 2, percentMax: 2, saving: 1, scope: null, until: null, link: 'https://p/' }
+    const partner = { program: 'Viking Deals', percent: 2, percentMax: 2, scope: null, until: null, link: 'https://p/' }
     const partners = {
       withPartners: (idea: Idea) => ({ ...idea, picks: idea.picks.map((p) => ({ ...p, suppliers: p.suppliers.map((s) => ({ ...s, partner })) })) }),
     }

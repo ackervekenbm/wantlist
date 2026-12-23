@@ -60,8 +60,6 @@ export interface PartnerOffer {
   percent: number
   /** Highest; equals `percent` when the shop has one deal. */
   percentMax: number
-  /** EUR back at `percent`; null without a price. */
-  saving: number | null
   /** What the deal covers when the shop has one; null when it depends on what you buy. */
   scope: string | null
   /** Last day of a promotion (YYYY-MM-DD), or null. */
