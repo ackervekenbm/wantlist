@@ -50,6 +50,7 @@ const app = createApp({
   modelHealth: () => router?.health() ?? [],
   partners,
   clientDist: path.join(process.cwd(), 'dist'),
+  allowedHosts: process.env.ALLOWED_HOSTS,
 })
 
 const host = env('HOST', '0.0.0.0')

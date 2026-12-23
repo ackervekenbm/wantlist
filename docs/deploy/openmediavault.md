@@ -36,6 +36,7 @@ The prebuilt image, run from OMV's web UI. This is the reference setup.
          OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
          WORKER_INTERVAL_MS: ${WORKER_INTERVAL_MS:-}
          PARTNER_PROGRAMS: ${PARTNER_PROGRAMS:-}
+         ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
        volumes:
          - CHANGE_TO_COMPOSE_DATA_PATH/wantlist-data:/app/data
        logging:

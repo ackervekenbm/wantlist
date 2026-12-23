@@ -42,6 +42,7 @@ port to it from the internet.
 | --- | --- |
 | Port | The app listens on `3000` (`PORT`). In Docker that is fixed; you choose the host side (the examples use `8091`) |
 | Listen address | `HOST`, default `0.0.0.0` |
+| Host names | `localhost` and IP addresses always work; list any other name in `ALLOWED_HOSTS` ([https.md](https.md#rules-for-any-proxy)) |
 | Data | `DATA_DIR` (default `./data`, `/app/data` in the image) holds `wantlist.db`. The only state |
 | API keys | `GEMINI_API_KEY` and `SERPER_API_KEY`, from the environment only |
 | Web app files | `dist/`, next to where the server is started |

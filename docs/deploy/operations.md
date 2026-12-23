@@ -20,6 +20,7 @@ Node in `/etc/wantlist.env`.
 | `OPENROUTER_MODEL` | `google/gemma-4-31b-it:free` | Model used with the OpenRouter key |
 | `WORKER_INTERVAL_MS` | `900000` (15 min) | Longest wait between research passes; new ideas and scheduled retries start one sooner |
 | `PARTNER_PROGRAMS` | none | Bill-discount programs you use, comma-separated: `viking-deals` (Mobile Vikings). Partner shops then show the price after the discount and a link that starts a tracked purchase, and hunts rank on that price. The partner list is fetched once a day; when it can't be, offers just show without it |
+| `ALLOWED_HOSTS` | none | Host names the app answers to besides `localhost` and IP addresses, comma-separated, e.g. `wantlist.example.home,nas.local`. Needed for any name you open it through ([https.md](https.md#rules-for-any-proxy)) |
 | `PORT` | `3000` | Port the server listens on (fixed in Docker; map the host side instead) |
 | `HOST` | `0.0.0.0` | Address the server listens on |
 | `DATA_DIR` | `./data` (`/app/data` in the image) | Folder that holds `wantlist.db` |

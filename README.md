@@ -131,7 +131,9 @@ browser or the database. The browser keeps only your theme choice.
 With a discount partner program turned on, the server also downloads that program's public partner list once a day and keeps it in memory; nothing about you is sent.
 
 There is **no login**, so keep wantlist on your home network or tailnet, and
-never forward a port to it from the internet.
+never forward a port to it from the internet. It answers to `localhost` and IP
+addresses; list any other host name in `ALLOWED_HOSTS`, so a hostile website
+can't reach it through a name of its own ([https.md](docs/deploy/https.md)).
 
 ## Deployment
 

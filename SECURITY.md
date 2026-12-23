@@ -21,6 +21,8 @@ when judging impact:
 - **No login.** Anyone who can reach the app can read and change the wanted
   list. It is meant for a home network; for anything reachable from outside,
   put it behind a reverse proxy with authentication and HTTPS.
+- **Known host names only.** It answers to `localhost`, IP addresses and the
+  names in `ALLOWED_HOSTS`, which closes DNS rebinding.
 - **API keys** (`GEMINI_API_KEY`, `SERPER_API_KEY` and the optional fallback
   keys) come only from the environment. They are never stored in the
   database, sent to the browser, or written to logs.

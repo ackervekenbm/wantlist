@@ -27,6 +27,7 @@ import {
   undoPurchase,
   updateIdea,
 } from './db'
+import { hostGuard } from './guard'
 import type { Partners } from './partners'
 import { rankOffers } from './research/rank'
 import type { Worker } from './worker'
@@ -51,6 +52,8 @@ export interface AppOptions {
   partners?: Pick<Partners, 'withPartners'> & Partial<Pick<Partners, 'saving'>>
   /** Built client to serve; omitted (or missing on disk) serves the API only. */
   clientDist?: string
+  /** Host names to answer to besides localhost and IP addresses, comma-separated. */
+  allowedHosts?: string
 }
 
 export function createApp(opts: AppOptions): express.Express {
@@ -60,6 +63,7 @@ export function createApp(opts: AppOptions): express.Express {
   const show = <T extends Idea | null>(idea: T): T => (idea && opts.partners ? (opts.partners.withPartners(idea) as T) : idea)
   const saving = (url: string, price: number) => opts.partners?.saving?.(url, price) ?? 0
   const rankFor = (offers: OfferPick[], idea: Idea) => rankOffers(offers, idea.target ?? ANY_TARGET, saving)
+  app.use(hostGuard(opts.allowedHosts))
   app.use(express.json({ limit: '16kb' }))
 
   app.get('/api/health', (_req, res) => {
