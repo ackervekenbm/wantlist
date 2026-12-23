@@ -45,7 +45,7 @@ function BoughtForm({ idea, offer, onClose, onSave }: Props & { offer: Pick }) {
   const amount = parseBudget(paid)
   const ok = typeof amount === 'number' && qty !== null && refill !== null && !busy
   // packText already names the variant.
-  const what = [f && packText(f.packs, idea, ''), idea.target?.product]
+  const what = [f && packText(f.packs, idea.target?.variant, ''), idea.target?.product]
 
   const save = async (e: FormEvent) => {
     e.preventDefault()

@@ -22,7 +22,7 @@ export function CoveredStub({ idea, onRunningLow }: { idea: Idea; onRunningLow: 
         </p>
         {last ? (
           <p>
-            You bought <b>{packText(last.packs, idea, last.title)}</b>
+            You bought <b>{packText(last.packs, last.variant, last.title)}</b>
             {last.shop && (
               <>
                 {' '}
@@ -66,7 +66,7 @@ export function YouPaid({ idea }: { idea: Idea }) {
         {idea.purchases.map((p) => (
           <li key={p.id}>
             <Leader fig={p.perUnit !== null && p.unitLabel ? perUnitText(p.perUnit, p.unitLabel) : eurTight(p.paid)}>
-              {[shortDate(p.at), p.shop, packText(p.packs, idea, p.title)].filter(Boolean).join(' · ')}
+              {[shortDate(p.at), p.shop, packText(p.packs, p.variant, p.title)].filter(Boolean).join(' · ')}
             </Leader>
           </li>
         ))}

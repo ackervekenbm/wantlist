@@ -64,7 +64,7 @@ function OfferRow({
   const bulk = mismatch ? null : bulkText(offer)
   const sub = [
     qty > 1 && each !== null ? `${qty} × ${eurTight(each)}` : null,
-    unit && f && offer.price !== null && qty === 1 ? `${packText(f.packs, idea, '')} ${eurTight(offer.price)}`.trim() : null,
+    unit && f && offer.price !== null && qty === 1 ? `${packText(f.packs, idea.target?.variant, '')} ${eurTight(offer.price)}`.trim() : null,
     s ? STOCK[s.availability].toLowerCase() : null,
     f?.sellerNote,
   ].filter(Boolean)

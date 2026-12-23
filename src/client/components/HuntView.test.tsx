@@ -64,6 +64,7 @@ const lastTime: Purchase = {
   shop: 'Zooplus',
   url: 'https://zooplus.be/feliway',
   title: 'Feliway Friends navulling',
+  variant: '48 ml vial',
   packs: 3,
   unitsPerPack: 1,
   unitLabel: 'vial',
@@ -245,13 +246,15 @@ describe('Hunt: buying', () => {
 
   it('a covered hunt shows what you bought, Running low and You paid; Running low queues a hunt', async () => {
     const bought: Purchase = { ...lastTime, id: 10, at: '2026-11-12T08:14:00.000Z', paid: 59.95, perUnit: 19.98 }
-    const { api, user } = await open([feliway({ list: 'bought', purchases: [bought, lastTime] })])
+    // The older one was bought when the target was another size: it keeps its own.
+    const { api, user } = await open([feliway({ list: 'bought', purchases: [bought, { ...lastTime, variant: '30 ml vial' }] })])
     expect(pane().getByText('Covered')).toBeInTheDocument()
     expect(pane().getByText('since 12 Nov')).toBeInTheDocument()
     expect(pane().queryByRole('group', { name: 'Best real offer' })).not.toBeInTheDocument()
     const paid = within(pane().getByRole('region', { name: 'You paid' }))
     expect(paid.getAllByRole('listitem')).toHaveLength(2)
     expect(paid.getByText('12 Nov · Zooplus · 3 × 48 ml vial')).toBeInTheDocument()
+    expect(paid.getByText(/Zooplus · 3 × 30 ml vial$/)).toBeInTheDocument()
     expect(paid.getByText('€21,95/vial')).toBeInTheDocument()
 
     await user.click(pane().getByRole('button', { name: 'Running low' }))

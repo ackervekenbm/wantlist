@@ -151,6 +151,12 @@ const MIGRATIONS: Array<(db: WlDb) => void> = [
   },
   // 8 - the shops of the pick a hunt started from, read on every run of it
   (db) => addColumn(db, 'ideas', 'hunt_from', 'TEXT'),
+  // 9 - the variant bought, so editing the target leaves the history alone
+  (db) => {
+    addColumn(db, 'purchases', 'variant', 'TEXT')
+    db.exec(`UPDATE purchases SET variant =
+      (SELECT CASE WHEN json_valid(target) THEN NULLIF(target ->> '$.variant', '') END FROM ideas WHERE id = idea_id)`)
+  },
 ]
 
 export const SCHEMA_VERSION = MIGRATIONS.length
@@ -231,7 +237,7 @@ const IDEA_COLUMNS = `id, text, budget, notes, list, bought, status, created_at 
   fresh_since_round AS freshSinceRound, error_kind AS errorKind,
   mode, mode_by_owner AS modeByOwner, target, target_by_owner AS targetByOwner, refill`
 
-const PURCHASE_COLUMNS = `id, idea_id AS ideaId, at, shop, url, title, packs, units_per_pack AS unitsPerPack,
+const PURCHASE_COLUMNS = `id, idea_id AS ideaId, at, shop, url, title, variant, packs, units_per_pack AS unitsPerPack,
   unit_label AS unitLabel, paid, per_unit AS perUnit`
 
 const PICK_COLUMNS = `id, idea_id AS ideaId, rank, round, reaction, reason, title, shop, url, price, why, caveat, image, rating,
@@ -530,9 +536,9 @@ function insertPurchase(
   const units = p.packs * (p.unitsPerPack ?? 1)
   const perUnit = unit || units > 1 ? cents(p.paid / units) : null
   db.prepare(
-    `INSERT INTO purchases (idea_id, at, shop, url, title, packs, units_per_pack, unit_label, paid, per_unit)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(idea.id, now.toISOString(), p.shop, p.url, p.title, p.packs, p.unitsPerPack, unit, p.paid, perUnit)
+    `INSERT INTO purchases (idea_id, at, shop, url, title, variant, packs, units_per_pack, unit_label, paid, per_unit)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(idea.id, now.toISOString(), p.shop, p.url, p.title, idea.target?.variant || null, p.packs, p.unitsPerPack, unit, p.paid, perUnit)
 }
 
 const QUEUE_NOW = `status = 'queued', error = NULL, error_kind = NULL, attempts = 0, next_attempt_at = NULL, list = 'wanted'`

@@ -146,6 +146,8 @@ export interface Purchase {
   shop: string | null
   url: string | null
   title: string
+  /** The target's variant when it was bought; null when it had none. */
+  variant: string | null
   packs: number
   unitsPerPack: number | null
   unitLabel: string | null

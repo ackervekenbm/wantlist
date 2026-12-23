@@ -484,11 +484,28 @@ describe('hunt mode', () => {
     `)
     old.close()
     const db = openDb(dir)
-    expect(SCHEMA_VERSION).toBe(8)
+    expect(SCHEMA_VERSION).toBe(9)
     const idea = getIdea(db, 1)!
     expect(idea).toMatchObject({ mode: 'explore', modeByOwner: false, target: null, targetByOwner: false, refill: null, purchases: [] })
     expect(idea.picks[0]).toMatchObject({ kind: 'pick', offer: null })
     db.close()
+  })
+
+  it('migration 9 gives existing purchases the variant of their target', () => {
+    const { db, dir } = tempDb()
+    const target = (variant: string) => JSON.stringify({ product: 'Feliway', variant, condition: 'new', exclude: [], unit: null })
+    const add = (t: string | null) => {
+      const id = createIdea(db, 'x')
+      db.prepare('UPDATE ideas SET target = ? WHERE id = ?').run(t, id)
+      db.prepare("INSERT INTO purchases (idea_id, at, title, paid) VALUES (?, '2026-11-16T10:00:00Z', 'x', 5)").run(id)
+      return id
+    }
+    const ids = [target('48 ml'), target(''), null, 'not json'].map(add)
+    db.exec('ALTER TABLE purchases DROP COLUMN variant; PRAGMA user_version = 8')
+    db.close()
+    const after = openDb(dir)
+    expect(ids.map((id) => getIdea(after, id)!.purchases[0].variant)).toEqual(['48 ml', null, null, null])
+    after.close()
   })
 
   it('completeIdea stores a hunt round', () => {
@@ -566,6 +583,9 @@ describe('hunt mode', () => {
     expect(idea.purchases[0]).toMatchObject({
       packs: 3, unitsPerPack: 1, unitLabel: 'vial', paid: 59.95, perUnit: 19.98, at: '2026-11-16T10:00:00.000Z',
     })
+    const { variant } = idea.target!
+    expect(variant).toBeTruthy()
+    expect(updateIdea(db, id, { target: { ...idea.target!, variant: 'other size' } })!.purchases[0].variant).toBe(variant)
     expect(idea).toMatchObject({ list: 'bought', refill: true })
     expect(idea.bought?.title).toBe('A fan')
     expect(isCovered(idea)).toBe(true)
