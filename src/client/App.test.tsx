@@ -383,7 +383,7 @@ describe('App', () => {
     const pane = document.querySelector('.pane-right') as HTMLElement
     expect(within(pane).getByLabelText('loading')).toBeInTheDocument()
     expect(await within(pane).findByText('Nothing on the list.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'Lists' })).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Lists' })).toHaveFocus())
   })
 
   it('stays on an idea after a reload once the ideas load', async () => {
@@ -394,13 +394,13 @@ describe('App', () => {
       name: 'Quiet trainer fan',
     })
     expect(location.hash).toBe('#/idea/1')
-    expect(h1).toHaveFocus()
+    await waitFor(() => expect(h1).toHaveFocus())
   })
 
   it('stays on a list tab after a reload, with its home tile marked', async () => {
     fakeApi([idea({ id: 1 }), idea({ id: 2, text: 'lamp', list: 'bought', bought: null })])
     await renderApp('#/lists/bought')
-    expect(screen.getByRole('heading', { level: 1, name: 'Lists' })).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Lists' })).toHaveFocus())
     expect(screen.getByRole('button', { name: /^Bought\s*1$/ })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('Bought something else')).toBeInTheDocument()
     const tiles = within(screen.getByRole('navigation', { name: 'Lists' }))
@@ -464,7 +464,7 @@ describe('App', () => {
       history.replaceState(null, '', '#/')
       render(<App />)
       await screen.findByRole('form', { name: 'Add an idea' })
-      expect(addBox()).toHaveFocus()
+      await waitFor(() => expect(addBox()).toHaveFocus())
     })
 
     it('PC: going home from an idea puts the cursor in the add box', async () => {
@@ -496,7 +496,7 @@ describe('App', () => {
       render(<App />)
       await screen.findByRole('form', { name: 'Add an idea' })
       const h1 = await screen.findByRole('heading', { level: 1, name: /Fan/ })
-      expect(h1).toHaveFocus()
+      await waitFor(() => expect(h1).toHaveFocus())
       expect(addBox()).not.toHaveFocus()
     })
 
