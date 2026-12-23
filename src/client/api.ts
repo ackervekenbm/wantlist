@@ -13,7 +13,8 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T
 }
 
-const json = (method: string, body: unknown): RequestInit => ({
+/** Every POST goes through this: the server refuses one that isn't labelled as JSON. */
+const json = (method: string, body?: unknown): RequestInit => ({
   method,
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
@@ -40,11 +41,11 @@ export function deleteIdea(id: number, opts: { keepalive?: boolean } = {}): Prom
 }
 
 export function rerunIdea(id: number): Promise<Idea> {
-  return req(`/api/ideas/${id}/rerun`, { method: 'POST' })
+  return req(`/api/ideas/${id}/rerun`, json('POST'))
 }
 
 export function refineIdea(id: number): Promise<Idea> {
-  return req(`/api/ideas/${id}/refine`, { method: 'POST' })
+  return req(`/api/ideas/${id}/refine`, json('POST'))
 }
 
 export function patchPick(id: number, patch: PickPatch): Promise<Idea> {
@@ -64,11 +65,11 @@ export function buy(id: number, input: NewPurchase): Promise<Idea> {
 }
 
 export function runningLow(id: number): Promise<Idea> {
-  return req(`/api/ideas/${id}/running-low`, { method: 'POST' })
+  return req(`/api/ideas/${id}/running-low`, json('POST'))
 }
 
 export function toPantry(id: number): Promise<Idea> {
-  return req(`/api/ideas/${id}/pantry`, { method: 'POST' })
+  return req(`/api/ideas/${id}/pantry`, json('POST'))
 }
 
 export function undoPurchase(purchaseId: number): Promise<Idea> {

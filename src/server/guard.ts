@@ -19,3 +19,12 @@ export function hostGuard(allowedHosts = ''): RequestHandler {
     res.status(421).type('text').send('Unknown host name. Add it to ALLOWED_HOSTS to open wantlist through it.')
   }
 }
+
+/**
+ * Refuses a POST that isn't labelled as JSON. A browser lets any website send other POSTs here
+ * unasked; for JSON it first asks this server, which never agrees. PATCH and DELETE always need that.
+ */
+export const jsonPostsOnly: RequestHandler = (req, res, next) => {
+  if (req.method !== 'POST' || /^application\/json\b/i.test(req.headers['content-type'] ?? '')) return next()
+  res.status(415).json({ error: 'Only JSON requests are accepted. Reload the page and try again.' })
+}

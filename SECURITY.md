@@ -23,6 +23,9 @@ when judging impact:
   put it behind a reverse proxy with authentication and HTTPS.
 - **Known host names only.** It answers to `localhost`, IP addresses and the
   names in `ALLOWED_HOSTS`, which closes DNS rebinding.
+- **No changes from other websites.** Every change must be a request that a
+  browser won't send from another site without permission, which the server
+  never gives (a POST must be labelled as JSON).
 - **API keys** (`GEMINI_API_KEY`, `SERPER_API_KEY` and the optional fallback
   keys) come only from the environment. They are never stored in the
   database, sent to the browser, or written to logs.

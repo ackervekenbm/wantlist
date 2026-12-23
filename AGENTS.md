@@ -146,7 +146,9 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   (`/assets/*` immutable, the shell `no-cache`, SPA fallback). Route tests drive
   it with supertest (`app.test.ts`), no listening socket. Every request first
   passes `hostGuard` (`guard.ts`): only `localhost`, IP addresses and
-  `ALLOWED_HOSTS` get an answer, which closes DNS rebinding.
+  `ALLOWED_HOSTS` get an answer, which closes DNS rebinding. Then
+  `jsonPostsOnly` refuses a POST without `Content-Type: application/json`, also
+  one without a body, so another website can't send it (in tests: `.type('json')`).
   Reactions and rounds: `PATCH /api/picks/:id` (`reaction`, `reason`; on a hunt
   offer also `delivery`, your own cost in euros or null to clear: `setOfferDelivery`
   keeps the shop page's in `OfferFacts.foundDelivery` and re-ranks that hunt round

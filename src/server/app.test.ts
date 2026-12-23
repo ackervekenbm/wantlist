@@ -125,7 +125,7 @@ describe('API', () => {
   it('re-runs an idea, keeping its picks until new ones arrive', async () => {
     const { db, api, worker } = setup()
     const id = seedDone(db)
-    const res = await api.post(`/api/ideas/${id}/rerun`).expect(202)
+    const res = await api.post(`/api/ideas/${id}/rerun`).type('json').expect(202)
     expect(res.body).toMatchObject({ status: 'queued', error: null })
     expect(res.body.picks).toHaveLength(2)
     expect(worker.kick).toHaveBeenCalledOnce()
@@ -136,12 +136,12 @@ describe('API', () => {
     const failed = createIdea(db, 'a')
     claimIdea(db, failed)
     failIdea(db, failed, 'boom', null, 'stopped')
-    await api.post(`/api/ideas/${failed}/rerun`).expect(202)
+    await api.post(`/api/ideas/${failed}/rerun`).type('json').expect(202)
 
     const busy = createIdea(db, 'b')
     claimIdea(db, busy)
-    await api.post(`/api/ideas/${busy}/rerun`).expect(409)
-    await api.post('/api/ideas/999/rerun').expect(404)
+    await api.post(`/api/ideas/${busy}/rerun`).type('json').expect(409)
+    await api.post('/api/ideas/999/rerun').type('json').expect(404)
   })
 
   it('edits text, budget and notes', async () => {
@@ -271,15 +271,15 @@ describe('API: refine rounds', () => {
   it('refines only with something to learn from', async () => {
     const { db, api, worker } = setup()
     const id = seedDone(db)
-    const res = await api.post(`/api/ideas/${id}/refine`).expect(400)
+    const res = await api.post(`/api/ideas/${id}/refine`).type('json').expect(400)
     expect(res.body).toEqual({ error: 'react to a pick or edit the preferences first' })
     await api.patch(`/api/picks/${getIdea(db, id)!.picks[0].id}`).send({ reaction: 'no' }).expect(200)
-    const ok = await api.post(`/api/ideas/${id}/refine`).expect(202)
+    const ok = await api.post(`/api/ideas/${id}/refine`).type('json').expect(202)
     expect(ok.body.status).toBe('queued')
     expect(worker.kick).toHaveBeenCalledOnce()
     claimIdea(db, id)
-    await api.post(`/api/ideas/${id}/refine`).expect(409)
-    await api.post('/api/ideas/999/refine').expect(404)
+    await api.post(`/api/ideas/${id}/refine`).type('json').expect(409)
+    await api.post('/api/ideas/999/refine').type('json').expect(404)
   })
 
   it('refining a bought idea puts it back on the wanted list', async () => {
@@ -288,14 +288,14 @@ describe('API: refine rounds', () => {
     const pick = getIdea(db, id)!.picks[0]
     await api.patch(`/api/ideas/${id}`).send({ list: 'bought', boughtPickId: pick.id }).expect(200)
     await api.patch(`/api/picks/${pick.id}`).send({ reaction: 'yes' }).expect(200)
-    const res = await api.post(`/api/ideas/${id}/refine`).expect(202)
+    const res = await api.post(`/api/ideas/${id}/refine`).type('json').expect(202)
     expect(res.body).toMatchObject({ list: 'wanted', bought: null })
   })
 
   it('rerun needs no reactions', async () => {
     const { db, api } = setup()
     const id = seedDone(db)
-    await api.post(`/api/ideas/${id}/rerun`).expect(202)
+    await api.post(`/api/ideas/${id}/rerun`).type('json').expect(202)
   })
 })
 
@@ -345,27 +345,27 @@ describe('hunt routes', () => {
   it('running low queues a covered idea once, then 409', async () => {
     const { db, api, worker } = setup()
     const id = seedDone(db)
-    await api.post(`/api/ideas/${id}/running-low`).expect(409)
+    await api.post(`/api/ideas/${id}/running-low`).type('json').expect(409)
     await api.post(`/api/ideas/${id}/hunt`).send({ pickId: pickOf(db, id) }).expect(202)
     claimIdea(db, id)
     completeIdea(db, id, researchResult())
     await api.post(`/api/ideas/${id}/purchases`).send({ pickId: null, paid: 5, refill: true }).expect(201)
     worker.kick.mockClear()
-    await api.post(`/api/ideas/${id}/running-low`).expect(202)
+    await api.post(`/api/ideas/${id}/running-low`).type('json').expect(202)
     expect(worker.kick).toHaveBeenCalledOnce()
-    await api.post(`/api/ideas/${id}/running-low`).expect(409)
-    await api.post('/api/ideas/99/running-low').expect(404)
+    await api.post(`/api/ideas/${id}/running-low`).type('json').expect(409)
+    await api.post('/api/ideas/99/running-low').type('json').expect(404)
   })
 
   it('moves a bought idea to the Pantry, else 409', async () => {
     const { db, api, worker } = setup()
     const id = seedDone(db)
-    await api.post(`/api/ideas/${id}/pantry`).expect(409)
+    await api.post(`/api/ideas/${id}/pantry`).type('json').expect(409)
     await api.patch(`/api/ideas/${id}`).send({ list: 'bought', boughtPickId: pickOf(db, id) }).expect(200)
-    const res = await api.post(`/api/ideas/${id}/pantry`).expect(200)
+    const res = await api.post(`/api/ideas/${id}/pantry`).type('json').expect(200)
     expect(res.body).toMatchObject({ mode: 'hunt', list: 'bought', refill: true })
     expect(worker.kick).not.toHaveBeenCalled()
-    await api.post('/api/ideas/99/pantry').expect(404)
+    await api.post('/api/ideas/99/pantry').type('json').expect(404)
   })
 
   it('PATCH a hunt offer with your delivery cost re-ranks the hunt, and null clears it', async () => {
