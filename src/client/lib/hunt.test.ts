@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { Delivery, OfferFacts, Purchase } from '../../types'
 import { idea, pick } from '../test/fakeApi'
 import { deliveryText, perUnitText } from './format'
-import { bestOffer, exploreRounds, figureOf, huntEyebrow, offersOf, unitOf, versusLast } from './hunt'
+import { bestOffer, exploreRounds, figureOf, huntEyebrow, offersOf, packText, unitOf, versusLast } from './hunt'
 import { needOf, pantryOf } from './triage'
 
 const facts = (over: Partial<OfferFacts> = {}): OfferFacts => ({
@@ -24,7 +24,7 @@ const facts = (over: Partial<OfferFacts> = {}): OfferFacts => ({
 const offer = (id: number, over: Partial<OfferFacts> = {}, round = 2) =>
   pick({ id, round, kind: 'offer', offer: facts(over) })
 const last: Purchase = {
-  id: 1, ideaId: 1, at: '2026-10-01T10:00:00Z', shop: 'Zooplus', url: null, title: 'Feliway',
+  id: 1, ideaId: 1, at: '2026-10-01T10:00:00Z', shop: 'Zooplus', url: null, title: 'Feliway', variant: '3 vials',
   packs: 1, unitsPerPack: 3, unitLabel: 'vial', paid: 65.85, perUnit: 21.95,
 }
 
@@ -47,6 +47,17 @@ describe('hunt helpers', () => {
     const noUnit = offer(5, { perUnit: null, delivered: 72.4 })
     expect(versusLast({ ...hunt, purchases: [{ ...last, perUnit: null }] }, noUnit)?.pct).toBe(10)
     expect(versusLast({ ...hunt, purchases: [] }, noUnit)).toBeNull()
+  })
+
+  it('compares only with a purchase of the variant hunted now', () => {
+    const other = { ...last, id: 2, variant: '1 vial', paid: 9 }
+    expect(versusLast({ ...hunt, purchases: [other, last] }, offersOf(hunt)[0])).toMatchObject({ pct: -9, last: { id: 1 } })
+    expect(versusLast({ ...hunt, purchases: [other] }, offersOf(hunt)[0])).toBeNull()
+  })
+
+  it('names packs by variant, else by the title', () => {
+    expect(packText(3, '48 ml vial', 'Feliway')).toBe('3 × 48 ml vial')
+    expect(packText(3, null, 'Feliway')).toBe('Feliway')
   })
 
   it('names the hunt from refill', () => {

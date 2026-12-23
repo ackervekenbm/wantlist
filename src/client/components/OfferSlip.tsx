@@ -70,7 +70,7 @@ export function OfferSlip({ idea, best, unit, onBought, onDelivery }: Props) {
           {each !== null && items !== null && (
             <li>
               <Leader fig={eurTight(items)}>
-                {qty > 1 ? `${qty} × ${eurTight(each)}` : f.packs > 1 || unit ? packText(f.packs, idea, 'Price') : 'Price'}
+                {qty > 1 ? `${qty} × ${eurTight(each)}` : f.packs > 1 || unit ? packText(f.packs, idea.target?.variant, 'Price') : 'Price'}
               </Leader>
             </li>
           )}

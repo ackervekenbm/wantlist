@@ -26,12 +26,12 @@ export function quantityOf(idea: Idea): number {
 }
 
 /**
- * How this offer compares with what you paid last, per item (unit, pack, tin)
+ * How this offer compares with what you paid last for this variant, per item (unit, pack, tin)
  * so a dozen bought last time compares fairly with one now. Negative = cheaper.
  * `then` is the last price per item; `units` how many items that purchase held.
  */
 export function versusLast(idea: Idea, offer: Pick): { pct: number; last: Purchase; then: number; units: number } | null {
-  const last = idea.purchases[0]
+  const last = idea.purchases.find((p) => p.variant === (idea.target?.variant || null))
   const f = offer.offer
   if (!last || !f || f.delivered === null) return null
   const units = last.packs * (last.unitsPerPack ?? 1)
@@ -87,7 +87,7 @@ export function figureOf(o: Pick, unit: string | null, qty = 1): number | null {
   return f.perUnit ?? (items === null ? null : items / (qty * unitsIn(o)))
 }
 
-/** "3 × 48 ml vial": packs of the target's variant, else the offer's own title. */
-export function packText(packs: number, idea: Idea, fallback: string): string {
-  return idea.target?.variant ? `${packs} × ${idea.target.variant}` : fallback
+/** "3 × 48 ml vial": packs of a variant, else the fallback (a title). */
+export function packText(packs: number, variant: string | null | undefined, fallback: string): string {
+  return variant ? `${packs} × ${variant}` : fallback
 }

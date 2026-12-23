@@ -192,7 +192,7 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   pick has a `kind` (`pick` / `offer`) and, for offers, `offer` (`OfferFacts`:
   match, packs, delivery, `bulk` tiers, delivered, perUnit, group...); a hunt offer is one pick
   row with one supplier and its round is the hunt run. Table `purchases`
-  (`ON DELETE CASCADE`): shop, packs, units, `paid` incl. delivery, `per_unit`.
+  (`ON DELETE CASCADE`): shop, the target's `variant` at that time (migration 9), packs, units, `paid` incl. delivery, `per_unit`.
   Covered (the Pantry) is `mode = 'hunt' AND list = 'bought' AND refill = 1`,
   not a fourth list value (the `list` CHECK cannot change). `startHunt` switches
   to hunt (owner's choice) and queues a run, drafting the target from a pick
