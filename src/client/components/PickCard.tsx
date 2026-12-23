@@ -68,7 +68,7 @@ export function PickCard({ pick, budget, onBought, onHunt }: Props) {
           )}
           {pick.shop && <span className="shop" title={pick.shop}>· {pick.shop}</span>}
         </p>
-        <PartnerNote partner={best?.partner} pay={pick.price} />
+        <PartnerNote partner={best?.partner} items={pick.price} pay={pick.price} />
         {/* Its own line, so a wrap never starts with a separator. */}
         {(stock || pick.rating || overBudget) && (
           <p className="meta">

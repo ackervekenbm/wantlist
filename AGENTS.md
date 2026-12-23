@@ -211,6 +211,7 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   A PATCH with a `target` re-ranks the newest hunt round in place
   (`rerankHunt`), so a new quantity needs no run.
 - `src/server/worker.ts` — in-process worker with per-instance state. A pass
+  first requeues an idea the last one could not save (still `researching`), then
   researches the **due** ideas one at a time, oldest first, until none is left.
   It sleeps until the earlier of the next scheduled retry or
   `WORKER_INTERVAL_MS` (default 15 min); adding, re-running or refining an idea
@@ -436,7 +437,7 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
   and only logs. A shop URL matches by host (or subdomain), else when a name
   equals the bare host or its first label (`bol-com` ~ `bol.com`, `coolblue`
   ~ `coolblue.be`). `offerFor` gives the `PartnerOffer` (lowest and highest
-  percent, EUR `saving` at the lowest, scope and end date only for a single
+  percent, scope and end date only for a single
   deal); with two programs the higher guaranteed rate wins. `app.ts` fills
   `supplier.partner` on every idea it serves (`withPartners`), never stored;
   the engine gets `partnerSaving`, which `rankOffers` subtracts from the

@@ -58,6 +58,7 @@ function OfferRow({
   const s = offer.suppliers[0]
   const qty = quantityOf(idea)
   const each = offer.price === null ? null : priceEach(offer.price, f?.bulk, qty)
+  const items = each === null ? null : each * qty
   const fig = figureOf(offer, unit, qty)
   const mismatch = f?.group === 'mismatch'
   const hint = mismatch ? null : freeDeliveryHint(idea, offer)
@@ -83,11 +84,11 @@ function OfferRow({
       </p>
       {f && (
         <p className="odel">
-          <Leader fig={deliveryFig(f, each === null ? null : each * qty)}>{onDelivery ? <DeliveryButton offer={offer} onDelivery={onDelivery} /> : 'Delivery'}</Leader>
+          <Leader fig={deliveryFig(f, items)}>{onDelivery ? <DeliveryButton offer={offer} onDelivery={onDelivery} /> : 'Delivery'}</Leader>
         </p>
       )}
       {(hint || bulk) && <p className="osub">{[hint, bulk].filter(Boolean).join(' · ')}</p>}
-      {!mismatch && f?.group !== 'unavailable' && <PartnerNote partner={s?.partner} pay={f?.delivered ?? offer.price} />}
+      {!mismatch && f?.group !== 'unavailable' && <PartnerNote partner={s?.partner} items={items} pay={f?.delivered ?? items} />}
       <div className="erow-acts">
         <a className="linkish" href={offer.url} target="_blank" rel="noreferrer noopener">
           Open shop <ExternalIcon />

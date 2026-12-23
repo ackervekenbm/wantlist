@@ -102,6 +102,24 @@ describe('worker', () => {
     expect(summary).toMatchObject({ attempted: 6, succeeded: 6 })
   })
 
+  it('picks up an idea left researching by a pass that could not save', async () => {
+    const { db } = tempDb()
+    const id = createIdea(db, 'fan')
+    const engine = engineOf(async () => {
+      if (engine.calls.length === 1) db.exec("CREATE TRIGGER full BEFORE UPDATE ON ideas BEGIN SELECT RAISE(FAIL, 'disk full'); END")
+      return researchResult()
+    })
+    const worker = makeWorker({ db, engine })
+    expect((await worker.runOnce()).message).toBe('pass aborted: disk full')
+    expect(getIdea(db, id)?.status).toBe('researching')
+    // Still refused: no second search is paid for.
+    await worker.runOnce()
+    expect(engine.calls).toHaveLength(1)
+    db.exec('DROP TRIGGER full')
+    await worker.runOnce()
+    expect(getIdea(db, id)?.status).toBe('done')
+  })
+
   it('skips an idea archived while it waited its turn', async () => {
     const { db } = tempDb()
     createIdea(db, 'first')
