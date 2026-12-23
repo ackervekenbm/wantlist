@@ -144,7 +144,9 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
 - `src/server/app.ts` — `createApp({db, worker, missingKeys, clientDist})`:
   every `/api/*` route, JSON 404s/400s/500s, and the built client
   (`/assets/*` immutable, the shell `no-cache`, SPA fallback). Route tests drive
-  it with supertest (`app.test.ts`), no listening socket.
+  it with supertest (`app.test.ts`), no listening socket. Every request first
+  passes `hostGuard` (`guard.ts`): only `localhost`, IP addresses and
+  `ALLOWED_HOSTS` get an answer, which closes DNS rebinding.
   Reactions and rounds: `PATCH /api/picks/:id` (`reaction`, `reason`; on a hunt
   offer also `delivery`, your own cost in euros or null to clear: `setOfferDelivery`
   keeps the shop page's in `OfferFacts.foundDelivery` and re-ranks that hunt round
