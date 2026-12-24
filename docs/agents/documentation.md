@@ -19,7 +19,8 @@ The agent docs (every `AGENTS.md` and `docs/agents/`) and `docs/deploy/`
 (deployment) follow the same rule.
 
 New facts go in the topic file or the nested `AGENTS.md` they belong to; the
-root `AGENTS.md` keeps only what every task needs and stays under 50 lines.
+root `AGENTS.md` keeps only what every task needs. Aim for about 50 lines there,
+but don't cut or squeeze useful rules to hit the number.
 
 ## Working docs stay out of the repo
 
