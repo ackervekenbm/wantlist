@@ -203,7 +203,7 @@ docs/                deployment guide, README banner
 
 Tech stack: React 19 · TypeScript · Vite · Express 5 · better-sqlite3 ·
 Vitest + Testing Library. Architecture, conventions and free-tier facts are in
-[AGENTS.md](AGENTS.md).
+[AGENTS.md](AGENTS.md) and the files it links to.
 
 </details>
 
@@ -212,7 +212,8 @@ Vitest + Testing Library. Architecture, conventions and free-tier facts are in
 Issues and pull requests are welcome. Every change starts with an issue and
 lands as one pull request with `Fixes #<n>`; `npm run build && npm test` must
 pass, and the README and docs change in the same pull request when what they
-describe changes. The details are in [AGENTS.md](AGENTS.md). Security problems:
+describe changes. The details are in
+[docs/agents/git-workflow.md](docs/agents/git-workflow.md). Security problems:
 see [SECURITY.md](SECURITY.md).
 
 ## License
