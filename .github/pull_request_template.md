@@ -12,7 +12,7 @@ Fixes #
   - [ ] Tests added or updated
 - [ ] 📖 Docs updated, or not affected
   - [ ] README
-  - [ ] AGENTS.md
+  - [ ] AGENTS.md files and `docs/agents/`
   - [ ] `docs/deploy/`
 - [ ] 🎨 Visuals up to date
   - [ ] Banner
