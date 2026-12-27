@@ -48,6 +48,15 @@ on free API tiers: €0 a month.
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/style-blueprint.png" width="205" alt="An idea on a phone in the Blueprint style"><br><sub>Blueprint</sub></td>
+    <td align="center"><img src="docs/screenshots/style-blueprint-dark.png" width="205" alt="An idea on a phone in the Blueprint style in dark mode"><br><sub>Blueprint, dark</sub></td>
+    <td align="center"><img src="docs/screenshots/style-gift-wrap.png" width="205" alt="An idea on a phone in the Gift wrap style"><br><sub>Gift wrap</sub></td>
+    <td align="center"><img src="docs/screenshots/style-gift-wrap-dark.png" width="205" alt="An idea on a phone in the Gift wrap style in dark mode"><br><sub>Gift wrap, dark</sub></td>
+  </tr>
+</table>
+
 <p align="center">
   <img src="docs/screenshots/idea-desktop.png" width="900" alt="wantlist on a desktop: the ideas on the left, the picks for a desk lamp on the right">
 </p>

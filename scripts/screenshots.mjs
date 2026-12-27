@@ -29,6 +29,10 @@ const SHOTS = [
   ['idea-phone', '/#/idea/4', PHONE, 'light'],
   ['idea-phone-dark', '/#/idea/3', PHONE, 'dark'],
   ['idea-desktop', '/#/idea/4', DESKTOP, 'light'],
+  ['style-blueprint', '/#/idea/4', PHONE, 'light', 'blueprint'],
+  ['style-blueprint-dark', '/#/idea/3', PHONE, 'dark', 'blueprint'],
+  ['style-gift-wrap', '/#/idea/4', PHONE, 'light', 'gift-wrap'],
+  ['style-gift-wrap-dark', '/#/idea/3', PHONE, 'dark', 'gift-wrap'],
 ]
 
 // Our own drawings: a shop's photo is not ours to publish.
@@ -57,8 +61,9 @@ try {
   }
   await mkdir(OUT, { recursive: true })
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
-  for (const [name, path, device, colorScheme] of SHOTS) {
+  for (const [name, path, device, colorScheme, style = 'quote-slip'] of SHOTS) {
     const page = await browser.newPage({ ...device, colorScheme, reducedMotion: 'reduce' })
+    await page.addInitScript((id) => localStorage.setItem('wantlist.style', id), style)
     page.on('pageerror', (error) => console.error('page error:', error.message))
     await page.route('https://photos.example/**', (route) => route.fulfill({ contentType: 'image/svg+xml', body: drawing(route.request().url()) }))
     await page.goto(APP + path, { waitUntil: 'networkidle' })
