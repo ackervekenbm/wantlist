@@ -31,7 +31,7 @@ research status** in `src/server/AGENTS.md`.
   theme toggle (`lib/theme.ts`: system / light / dark, `data-theme` on
   `<html>` and the `theme-color` metas, stored in localStorage when available;
   `index.html` sets it before the first paint).
-  Screens: `HomeScreen` (capture form, then **Needs you** / **With the
+  Screens: `HomeScreen` (capture form, with no ideas a welcome and the `StylePicker`, then **Needs you** / **With the
   researcher** / tiles for the lists, sorted by `lib/triage.ts`: `needOf`,
   `isWorking`, `quotaResetAt`, `shownTitle`, `stepOf`), `ListsScreen` (the
   three lists as tabs, with `BackLink`; `lib/filter.ts` filters lists above
