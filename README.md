@@ -37,6 +37,20 @@ on free API tiers: €0 a month.
 - 🛒 **Wanted, bought, archived.** *I bought this* keeps what you paid and where, and *Didn't buy it after all* puts a mistake back with its picks; only the wanted list is researched.
 - 🔒 **Yours.** One SQLite file on your own server, no accounts, no tracking. API keys stay on the server.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-phone.png" width="250" alt="The home screen on a phone: a box to add an idea and three ideas with new picks"><br><sub>Your ideas</sub></td>
+    <td align="center"><img src="docs/screenshots/idea-phone.png" width="250" alt="An idea on a phone: a desk lamp with its price, stock, reason and caveat"><br><sub>One idea</sub></td>
+    <td align="center"><img src="docs/screenshots/idea-phone-dark.png" width="250" alt="An idea in dark mode: a kettle, with No way, Kind of and Yes buttons"><br><sub>Dark mode</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/idea-desktop.png" width="900" alt="wantlist on a desktop: the ideas on the left, the picks for a desk lamp on the right">
+</p>
+
 ## Quick start
 
 You need **Docker** and two free API keys, no credit card for either:
