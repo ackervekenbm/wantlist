@@ -95,7 +95,7 @@ function About({ build }: { build: BuildInfo }) {
           Build
         </Leader>
         <Leader fig={<DashLink href={gh}>{build.repo}</DashLink>}>Source</Leader>
-        <Leader fig={<DashLink href={`${gh}/issues`}>Report an issue</DashLink>}>Feedback</Leader>
+        <Leader fig={<DashLink href={`${gh}/issues/new?template=bug.yml&version=${build.sha}`}>Report an issue</DashLink>}>Feedback</Leader>
         <Leader fig={<DashLink href={`https://github.com/${owner}`}>{owner}</DashLink>}>Made by</Leader>
         <Leader fig={build.license ? <DashLink href={`${gh}/blob/main/LICENSE`}>{build.license}</DashLink> : 'not chosen yet'}>
           License
