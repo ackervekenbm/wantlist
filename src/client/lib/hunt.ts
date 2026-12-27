@@ -1,5 +1,5 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Idea, Pick, Purchase } from '../../types'
 import { freeDeliveryAt, priceEach } from '../../types/bulk'

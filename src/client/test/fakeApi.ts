@@ -1,5 +1,5 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { vi } from 'vitest'
 import { isCovered, type Idea, type ModelHealth, type IdeaPatch, type NewPurchase, type OfferFacts, type Pick, type PickPatch, type Purchase, type ServerStatus } from '../../types'

@@ -1,5 +1,5 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -75,14 +75,14 @@ describe('SettingsScreen', () => {
 describe('About', () => {
   const href = (name: string | RegExp) => screen.getByRole('link', { name }).getAttribute('href')
 
-  it('shows a local build as a development build with no license yet', () => {
+  it('shows a local build as a development build and links the repo', () => {
     render(<SettingsScreen status={null} />)
     const about = within(screen.getByRole('region', { name: 'About' }))
     expect(about.getByText('development build')).toBeInTheDocument()
-    expect(about.getByText('not chosen yet')).toBeInTheDocument()
     expect(href('ackervekenbm/wantlist')).toBe('https://github.com/ackervekenbm/wantlist')
     expect(href('Report an issue')).toBe('https://github.com/ackervekenbm/wantlist/issues')
     expect(href('ackervekenbm')).toBe('https://github.com/ackervekenbm')
+    expect(href('AGPL-3.0-or-later')).toBe('https://github.com/ackervekenbm/wantlist/blob/main/LICENSE')
   })
 
   it('links an image build to its commit and its license', () => {

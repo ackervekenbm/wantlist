@@ -1,5 +1,5 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { Idea } from '../../types'

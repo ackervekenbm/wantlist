@@ -26,13 +26,11 @@ npm run build && npm test   # typecheck, lint, both builds, then vitest
 
 ## Copyright headers
 
-The repo is public but **all rights reserved**: there is no `LICENSE` file on
-purpose. Never add a licence, open-source or otherwise, without the owner.
-Every tracked `.ts`, `.tsx`, `.js`, `.mjs` and `.css` file starts with
+The licence is AGPL-3.0-or-later (`LICENSE`). Every tracked `.ts`, `.tsx`, `.js`, `.mjs` and `.css` file starts with
 
 ```ts
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 ```
 
 (a `/* … */` block in CSS, after a shebang in scripts). `npm run lint` fails on a tracked file

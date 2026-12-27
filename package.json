@@ -2,6 +2,7 @@
   "name": "wantlist",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "description": "Deferred shopping researcher - type a vague buying idea, walk away, come back to researched picks.",
   "type": "commonjs",
   "engines": {
