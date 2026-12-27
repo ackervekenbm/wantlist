@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ECE6DB" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#12100D" media="(prefers-color-scheme: dark)" />
+    <!-- Before the first paint, so a chosen style or theme never flashes the standard one; lib/theme.ts does the rest. -->
+    <script>
+      try {
+        var on = document.documentElement.dataset
+        on.style = localStorage.getItem('wantlist.style') || ''
+        on.theme = localStorage.getItem('wantlist.theme') || ''
+      } catch (e) {}
+    </script>
     <title>wantlist</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

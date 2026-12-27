@@ -35,6 +35,7 @@ on free API tiers: €0 a month.
 - 🎯 **Hunt the exact thing.** Know exactly what to buy? Switch the idea to *Hunt* and it finds the cheapest real offer for that product, ranked by what you pay delivered. Refills come back with one tap.
 - 🤝 **Your discount partners count.** Use a bill-discount program like Viking Deals? Partner shops show what you pay after it, with a link that makes the purchase count.
 - 🛒 **Wanted, bought, archived.** *I bought this* keeps what you paid and where, and *Didn't buy it after all* puts a mistake back with its picks; only the wanted list is researched.
+- 🎨 **Three styles.** Quote slip, Blueprint or Gift wrap, each in light and dark.
 - 🔒 **Yours.** One SQLite file on your own server, no accounts, no tracking. API keys stay on the server.
 
 ## Screenshots
@@ -142,7 +143,7 @@ The home screen sorts ideas into *Needs you* (picks to react to, a hunt's best o
 Everything is in one SQLite file on your server (`/app/data/wantlist.db` in the
 container): your ideas, budgets, notes, preferences, reactions, picks, hunt targets and offers, and
 every purchase (what you paid, where, per unit). API keys live only in the server's environment, never in the
-browser or the database. The browser keeps only your theme choice.
+browser or the database. The browser keeps only your style and theme choice.
 With a discount partner program turned on, the server also downloads that program's public partner list once a day and keeps it in memory; nothing about you is sent.
 
 There is **no login**, so keep wantlist on your home network or tailnet, and
@@ -185,9 +186,10 @@ npm run spike "your idea"   # run the research engine against your keys, step by
 fastest way to judge research quality.
 
 <details>
-<summary><strong>Settings: models, keys and about</strong></summary>
+<summary><strong>Settings: style, models, keys and about</strong></summary>
 
-The gear in the top bar opens a read-only Settings page. It lists the research
+The gear in the top bar opens Settings. Choose a style there, for that browser
+only; the rest is read-only. It lists the research
 models in the order they are tried, grouped by provider, with each provider's
 API key (set or not) and a link to its usage dashboard. Every model shows
 whether it is ready, out of quota until a time, or unavailable, and its last

@@ -29,12 +29,13 @@ research status** in `src/server/AGENTS.md`.
   home; on a PC it replaces `BackLink`, which is phone-only), the researcher
   chip (researching / queue / out of quota until… / research off) and the
   theme toggle (`lib/theme.ts`: system / light / dark, `data-theme` on
-  `<html>` and the `theme-color` metas, stored in localStorage when available).
+  `<html>` and the `theme-color` metas, stored in localStorage when available;
+  `index.html` sets it before the first paint).
   Screens: `HomeScreen` (capture form, then **Needs you** / **With the
   researcher** / tiles for the lists, sorted by `lib/triage.ts`: `needOf`,
   `isWorking`, `quotaResetAt`, `shownTitle`, `stepOf`), `ListsScreen` (the
   three lists as tabs, with `BackLink`; `lib/filter.ts` filters lists above
-  8), `SettingsScreen` (read-only models and keys, with `BackLink`: the chain grouped by provider with key state, dashboard links, bench state, last error and provider-reported limits; the gear in `TopBar` opens it; an **About** section from build-time constants: `__BUILD_SHA__`, `__BUILD_TIME__`, `__REPO__` from the image build's `COMMIT_SHA` / `BUILD_TIME` / `GITHUB_REPOSITORY` args ("development build" without them) and `__LICENSE__` from `package.json`'s `license`; `buildDefine` in `vite.config.mts`, shared with vitest, declared in `src/client/build.d.ts`) and `IdeaScreen`: `IdeaTitle` (rename), `StatusCard` (research step,
+  8), `SettingsScreen` (the style picker, then read-only models and keys, with `BackLink`: the chain grouped by provider with key state, dashboard links, bench state, last error and provider-reported limits; the gear in `TopBar` opens it; an **About** section from build-time constants: `__BUILD_SHA__`, `__BUILD_TIME__`, `__REPO__` from the image build's `COMMIT_SHA` / `BUILD_TIME` / `GITHUB_REPOSITORY` args ("development build" without them) and `__LICENSE__` from `package.json`'s `license`; `buildDefine` in `vite.config.mts`, shared with vitest, declared in `src/client/build.d.ts`) and `IdeaScreen`: `IdeaTitle` (rename), `StatusCard` (research step,
   retry count, errors; an archived idea gets its own card),
   `PreferencesPanel` (must-have / liked / avoid, one per line, editable),
   `PickDeck` (one `PickCard` at a time with pips and advance after a
@@ -53,7 +54,8 @@ research status** in `src/server/AGENTS.md`.
   after a 6 s undo window (flushed with `keepalive` on `pagehide`). `react`
   is optimistic and rolls back on failure; `refine` and `rerun` queue a round.
   Styles: CSS tokens in `styles.css` (light default, dark from
-  `prefers-color-scheme` or `data-theme="dark"`; `.sr` hides text visually); new styles use the `--*` tokens,
+  `prefers-color-scheme` or `data-theme="dark"`; `.sr` hides text visually). Each style from Settings is a `:root[data-style="…"]` block with
+  `light-dark()` colours, listed in `lib/theme.ts`; `lib/styles.test.ts` checks their contrast. New rules use the `--*` tokens,
   never hardcoded colors; targets are at least 44 px and animation honours
   `prefers-reduced-motion`. Client tests sit next to the code (`*.test.tsx`,
   jsdom) and drive the real hook and components against an in-memory API

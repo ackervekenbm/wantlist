@@ -8,7 +8,7 @@ import { App } from './App'
 import { applyTheme, readTheme } from './lib/theme'
 import './styles.css'
 
-// Before the first render, so a forced theme never flashes the system one.
+// index.html has set the style and theme already; this checks them and colours the browser bar.
 applyTheme(readTheme())
 
 createRoot(document.getElementById('root')!).render(

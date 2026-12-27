@@ -59,7 +59,7 @@ describe('ListsScreen', () => {
 
   it('wants again and removes from Archived', async () => {
     const { user, onPatch, onRemove } = setup([idea({ id: 3, title: 'Fan', list: 'archived' })], 'archived')
-    await user.click(screen.getByRole('button', { name: 'Want Fan again' }))
+    await user.click(screen.getByRole('button', { name: 'Want again: Fan' }))
     expect(onPatch).toHaveBeenCalledWith(3, { list: 'wanted' })
     await user.click(screen.getByRole('button', { name: 'Remove Fan' }))
     expect(onRemove).toHaveBeenCalledWith(3)

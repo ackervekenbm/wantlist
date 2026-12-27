@@ -7,10 +7,10 @@
    setting, and `data-theme` on <html> forces either. */
 :root{
   --bg:#ECE6DB; --surface:#FBF8F3; --surface-2:#F3EEE5; --sunk:#E9E2D6;
-  --ink:#201C17; --ink-2:#5B5247; --ink-3:#73685B;
+  --ink:#201C17; --ink-2:#5B5247; --ink-3:#6E6356;
   --rule:#DCD3C5; --rule-strong:#BDB09E; --key-edge:#CBBFAD;
   --accent:#2C5B4B; --accent-ink:#FBF8F3; --accent-soft:#DCE7DF;
-  --brass:#9C6A14; --brass-soft:#F2E6CC;
+  --brass:#946412; --brass-soft:#F2E6CC;
   --no:#A2402B; --no-soft:#F4E0D8; --maybe:#7F6210; --maybe-soft:#F1E7C9; --yes:#2B6A45; --yes-soft:#DBEADD;
   --warn:#9A4A12; --warn-soft:#F6E4D2;
   --slip:#FFFDF8; --slip-shadow:rgba(70,48,20,.22);
@@ -44,6 +44,50 @@
   --slip:#29251F; --slip-shadow:rgba(0,0,0,.55);
   --photo-a:#2E2923; --photo-b:#38322A; --focus:#8DC4A9; color-scheme:dark;
   --scrim:rgba(0,0,0,.6);
+}
+
+/* The other styles from Settings (lib/theme.ts): light, then dark. What they leave out stays as it is above. */
+:root[data-style="blueprint"] {
+  --bg: light-dark(#dfe7f1, #0b1220);
+  --surface: light-dark(#fafcff, #152036);
+  --surface-2: light-dark(#edf2f9, #1c2944);
+  --sunk: light-dark(#d5dfec, #0f182a);
+  --ink: light-dark(#13213a, #e8effb);
+  --ink-2: light-dark(#425371, #b2c0d8);
+  --ink-3: light-dark(#4f607d, #93a3bf);
+  --rule: light-dark(#c6d2e3, #2a3a59);
+  --rule-strong: light-dark(#93a5c1, #435a83);
+  --key-edge: light-dark(#aebdd3, #050a13);
+  --accent: light-dark(#1f4e9c, #94bcff);
+  --accent-ink: light-dark(#ffffff, #0a1b3a);
+  --accent-soft: light-dark(#d9e5f8, #1d3157);
+  --slip: light-dark(#ffffff, #1d2a45);
+  --slip-shadow: light-dark(rgba(19,33,58,.2), rgba(0,0,0,.55));
+  --photo-a: light-dark(#e3ebf6, #22304d);
+  --photo-b: light-dark(#d3deed, #2a3a5b);
+  --focus: light-dark(#1f4e9c, #94bcff);
+  --scrim: light-dark(rgba(19,33,58,.42), rgba(0,0,0,.6));
+}
+:root[data-style="gift-wrap"] {
+  --bg: light-dark(#f7e1e6, #1a0b10);
+  --surface: light-dark(#fffafb, #2b151c);
+  --surface-2: light-dark(#fbeef1, #361c25);
+  --sunk: light-dark(#f2d5dc, #210f15);
+  --ink: light-dark(#351019, #fdebef);
+  --ink-2: light-dark(#6b3d49, #dbb4be);
+  --ink-3: light-dark(#7f505c, #bd949f);
+  --rule: light-dark(#ecc8d1, #4a2832);
+  --rule-strong: light-dark(#cf95a4, #7a4555);
+  --key-edge: light-dark(#deb0bc, #0b0406);
+  --accent: light-dark(#a31545, #ff9db9);
+  --accent-ink: light-dark(#ffffff, #3d0419);
+  --accent-soft: light-dark(#fbdbe4, #4d1a2b);
+  --slip: light-dark(#ffffff, #361b24);
+  --slip-shadow: light-dark(rgba(80,16,36,.2), rgba(0,0,0,.55));
+  --photo-a: light-dark(#fae5ea, #3d2029);
+  --photo-b: light-dark(#f3d3db, #4a2833);
+  --focus: light-dark(#a31545, #ff9db9);
+  --scrim: light-dark(rgba(53,16,25,.42), rgba(0,0,0,.6));
 }
 
 *{box-sizing:border-box}
@@ -99,13 +143,20 @@ button{cursor:pointer}
 .top .iconbtn{margin-left:auto}
 .top .iconbtn + .iconbtn{margin-left:0}
 .prov{padding:12px 14px;margin-bottom:10px}
+.styles{margin:0;padding:4px 14px;min-width:0}
+.styles label{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;cursor:pointer}
+.styles input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.styles .n{display:block;font-size:13px;color:var(--ink-2)}
+/* half light, half dark, each with a dot of its accent */
+.swatch{flex:none;width:60px;height:34px;border:1px solid var(--rule-strong);border-radius:9px;background:radial-gradient(circle at 25% 50%,var(--on-light) 7px,transparent 8px),radial-gradient(circle at 75% 50%,var(--on-dark) 7px,transparent 8px),linear-gradient(90deg,var(--light) 50%,var(--dark) 50%)}
+.prov .lead a{display:inline-block;padding:3px 0}
 .prov .mrow{margin-top:8px;font-size:14px;overflow-wrap:anywhere}
 .prov .n{font-size:13px;color:var(--ink-2)}
 .chip{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--rule);font-size:13px;color:var(--ink-2)}
 .chip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip b{color:var(--ink);font-weight:600}
 .chip-blank{visibility:hidden}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--yes);flex:none}
 .dot.live{animation:pulse 1.6s ease-in-out infinite}
 .dot.warn{background:var(--warn)} .dot.idle{background:var(--ink-3)}
 .iconbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--rule);background:var(--surface);box-shadow:0 2px 0 var(--key-edge);color:var(--ink)}
@@ -160,6 +211,7 @@ button{cursor:pointer}
 .toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:30;display:flex;align-items:center;gap:8px;max-width:440px;margin:0 auto;padding:6px 6px 6px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 10px 24px -8px rgba(0,0,0,.4);animation:up .2s}
 .toast span{flex:1}
 .toast button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);background:transparent;color:var(--bg);font-weight:600}
+.toast button:focus-visible{outline-color:var(--bg)}
 
 /* ---------- home (left pane) ---------- */
 
@@ -175,7 +227,7 @@ button{cursor:pointer}
 .cap-more{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cap-extra{display:grid;grid-template-columns:112px 1fr;gap:8px;padding:2px 6px 8px 0}
 .field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-2)}
-.field input{height:40px;min-width:0;border:1px solid var(--rule);background:var(--surface-2);border-radius:10px;padding:0 10px;font-size:15px;color:var(--ink)}
+.field input{height:40px;min-width:0;border:1px solid color-mix(in srgb,var(--ink-3) 75%,var(--surface));background:var(--surface-2);border-radius:10px;padding:0 10px;font-size:15px;color:var(--ink)}
 .field input::placeholder{color:var(--ink-3)}
 .field input[aria-invalid="true"]{border-color:var(--no)}
 .hint{font-size:12px;color:var(--ink-3)}
@@ -241,7 +293,7 @@ button{cursor:pointer}
 .pref{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:14px}
 .pref:first-child{border-top:0}
 .pref .g{width:20px;flex:none;font:600 14px/1.4 var(--mono)}
-.g.must{color:var(--accent)} .g.avoid{color:var(--no)} .g.like{color:var(--yes)}
+.g.must{color:var(--ink)} .g.avoid{color:var(--no)} .g.like{color:var(--yes)}
 .lock{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2);margin:8px 0 0}
 .prefs-edit{display:flex;flex-direction:column;gap:10px}
 .prefs-bar{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
@@ -288,7 +340,7 @@ button{cursor:pointer}
 .meta .bad{color:var(--warn);font-weight:600}
 .meta .star{color:var(--brass);vertical-align:-1px}
 .price{font:650 21px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.015em}
-.ck{font-size:12px;color:var(--accent);font-weight:600}
+.ck{font-size:12px;color:var(--yes);font-weight:600}
 .approx{font-size:12px;color:var(--ink-3)}
 .pick-body .why{margin:8px 0 0;font-size:14px}
 .caveat{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
@@ -317,7 +369,7 @@ button{cursor:pointer}
 .chipbtn{min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--rule-strong);background:var(--surface);font-size:13px}
 .chipbtn[aria-pressed="true"]{border-color:var(--tone,var(--no));color:var(--tone,var(--no));font-weight:600}
 .whynot .wrow{display:flex;gap:8px;margin-top:10px}
-.whynot input{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid var(--rule-strong);background:var(--surface);padding:0 10px}
+.whynot input{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink-3) 75%,var(--surface));background:var(--surface);padding:0 10px}
 .whynot input::placeholder{color:var(--ink-3)}
 
 /* keepers and earlier rounds: compact rows with small keycaps */
@@ -354,7 +406,7 @@ button{cursor:pointer}
 /* ---------- hunt: brass marks it ---------- */
 .seg{display:inline-flex;margin-left:auto;padding:3px;border-radius:12px;background:var(--sunk);border:1px solid var(--rule)}
 .seg button{min-height:44px;min-width:72px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--ink-2);font-weight:600;font-size:13.5px}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--key-edge),0 0 0 1px var(--rule-strong)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--key-edge),0 0 0 1px var(--ink-3)}
 .seg button:disabled{cursor:not-allowed}
 .seg button:disabled:not([aria-pressed="true"]){color:var(--ink-3)}
 .bar .seg+.more{margin-left:0}
@@ -397,11 +449,11 @@ button.plate:hover{border-color:var(--ink-3)}
 .off:first-child{border-top:0}
 .off .lead{font-size:15px}
 .off .lead .t,.off .lead .f{font-weight:600}
-.off.sold .lead{opacity:.55}
+.off.sold .lead{opacity:.65}
 .off.sold .lead .f{text-decoration:line-through}
 .off .erow-acts{margin:-6px 0 0 -4px}
 .osub{margin:3px 0 0;font-size:12.5px;color:var(--ink-2)}
-.osub .ok{color:var(--accent);font-weight:600}
+.osub .ok{color:var(--yes);font-weight:600}
 .odel{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
 .odel .f{color:var(--ink);font-weight:500}
 .odel .linkish{margin:-14px 0 -14px -4px;font-size:inherit}
@@ -432,11 +484,11 @@ details.apart .offers{border-top:1px solid var(--rule)}
 /* ---------- lists ---------- */
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;padding:3px;border-radius:12px;background:var(--sunk);border:1px solid var(--rule)}
 .tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:600;color:var(--ink-2);padding:0 4px}
-.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--key-edge),0 0 0 1px var(--rule-strong)}
+.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--key-edge),0 0 0 1px var(--ink-3)}
 .tabs.two{grid-template-columns:repeat(2,1fr);margin:18px 0 14px}
 .tabs .c{font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink-2);margin-left:4px}
 .filter{margin-top:10px;position:relative}
-.filter input{width:100%;height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);padding:0 12px 0 36px}
+.filter input{width:100%;height:44px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ink-3) 75%,var(--surface));background:var(--surface);color:var(--ink);padding:0 12px 0 36px}
 .filter svg{position:absolute;left:12px;top:13px;color:var(--ink-3)}
 .lists-card{margin-top:12px}
 .lrow{display:flex;align-items:center;border-top:1px solid var(--rule)}
@@ -452,7 +504,7 @@ details.apart .offers{border-top:1px solid var(--rule)}
 .form-details{display:grid;grid-template-columns:112px 1fr;gap:10px}
 .form-field,.prefs-field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .form-label{font-size:12px;font-weight:600;color:var(--ink-2)}
-.input{width:100%;min-height:44px;border:1px solid var(--rule);background:var(--surface-2);border-radius:10px;padding:9px 12px;color:var(--ink)}
+.input{width:100%;min-height:44px;border:1px solid color-mix(in srgb,var(--ink-3) 75%,var(--surface));background:var(--surface-2);border-radius:10px;padding:9px 12px;color:var(--ink)}
 .input::placeholder{color:var(--ink-3)}
 .input[aria-invalid="true"]{border-color:var(--no)}
 textarea.input{resize:vertical;line-height:1.4}
@@ -469,3 +521,9 @@ textarea.input{resize:vertical;line-height:1.4}
 @keyframes shimmer{to{background-position:-200% 0}}
 /* iOS Safari zooms into any focused field under 16px and stays zoomed, so the page scrolls sideways. Only iOS needs it. */
 @supports (-webkit-touch-callout:none){input:not([type='checkbox']):not([type='radio']),select,textarea{font-size:16px!important}}
+
+/* Forced colours drop backgrounds and shadows, which is all that marks what is chosen. */
+@media (forced-colors:active){
+  [aria-pressed="true"],[aria-current="true"]{border:3px solid Highlight!important}
+  .swatch{forced-color-adjust:none}
+}
