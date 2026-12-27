@@ -46,6 +46,11 @@ describe('host names', () => {
 })
 
 describe('changes from other websites', () => {
+  it('refuses to be shown inside another page', async () => {
+    const res = await request(createApp({ db: tempDb().db, worker: {} as Worker, missingKeys: [] })).get('/api/health')
+    expect(res.headers['content-security-policy']).toBe("frame-ancestors 'none'")
+  })
+
   /** A finished idea, and an app to change it through. */
   function setup() {
     const { db } = tempDb()
