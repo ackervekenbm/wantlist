@@ -1,5 +1,5 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it, vi } from 'vitest'
 import { claimIdea, completeIdea, createIdea, getIdea, reactToPick, requeueIdea, startHunt, updateIdea } from './db'

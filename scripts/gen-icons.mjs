@@ -1,5 +1,5 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Writes every app icon from the one drawing below: a brass magnifier with a
 // price tag in its lens, on the Quote Slip green. Run `npm run icons` after

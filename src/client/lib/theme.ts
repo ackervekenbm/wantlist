@@ -1,5 +1,5 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The colour theme: follow the system, or force light or dark. Stored per
 // device; localStorage can be missing or throw, and then the choice is simply

@@ -1,5 +1,5 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { isCovered, type Idea, type IdeaMode, type IdeaPatch, type NewIdea, type NewPurchase, type Pick, PickPatch, type ServerStatus } from '../../types'

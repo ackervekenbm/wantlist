@@ -1,5 +1,5 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
-// All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { FinalPick, HuntTarget, ResearchRequest, ResearchResult } from '../../types'
 import { ResearchError } from './errors'

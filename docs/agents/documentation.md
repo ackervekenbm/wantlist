@@ -28,3 +28,9 @@ Plans, specs, design mockups and screenshots are working documents: write them
 locally (`docs/superpowers/` is git-ignored) or in the issue/PR, never commit
 them. What outlives the work goes into the README, the
 agent docs (`AGENTS.md` files, `docs/agents/`) or `docs/deploy/`.
+
+## Screenshots
+
+The README screenshots in `docs/screenshots/` come from `scripts/screenshots.mjs`, which fills an empty database with
+`scripts/seed-demo.ts`.
+The data is made up: never put your own in them. Run it again when a screen in them changes.

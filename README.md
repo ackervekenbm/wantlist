@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/ackervekenbm/wantlist/actions/workflows/ci.yml"><img src="https://github.com/ackervekenbm/wantlist/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/ackervekenbm/wantlist/actions/workflows/docker-build.yml"><img src="https://github.com/ackervekenbm/wantlist/actions/workflows/docker-build.yml/badge.svg?branch=main" alt="Docker image"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue" alt="License: AGPL-3.0-or-later"></a>
   <a href="https://github.com/ackervekenbm/wantlist/pkgs/container/wantlist"><img src="https://img.shields.io/badge/image-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Image on GHCR"></a>
 </p>
 
@@ -35,6 +36,20 @@ on free API tiers: €0 a month.
 - 🤝 **Your discount partners count.** Use a bill-discount program like Viking Deals? Partner shops show what you pay after it, with a link that makes the purchase count.
 - 🛒 **Wanted, bought, archived.** *I bought this* keeps what you paid and where, and *Didn't buy it after all* puts a mistake back with its picks; only the wanted list is researched.
 - 🔒 **Yours.** One SQLite file on your own server, no accounts, no tracking. API keys stay on the server.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-phone.png" width="250" alt="The home screen on a phone: a box to add an idea and three ideas with new picks"><br><sub>Your ideas</sub></td>
+    <td align="center"><img src="docs/screenshots/idea-phone.png" width="250" alt="An idea on a phone: a desk lamp with its price, stock, reason and caveat"><br><sub>One idea</sub></td>
+    <td align="center"><img src="docs/screenshots/idea-phone-dark.png" width="250" alt="An idea in dark mode: a kettle, with No way, Kind of and Yes buttons"><br><sub>Dark mode</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/idea-desktop.png" width="900" alt="wantlist on a desktop: the ideas on the left, the picks for a desk lamp on the right">
+</p>
 
 ## Quick start
 
@@ -218,5 +233,5 @@ see [SECURITY.md](SECURITY.md).
 
 ## License
 
-wantlist doesn't have an open-source license yet, so for now the default
-copyright applies: you can read the code, but not reuse it.
+wantlist is free software under the
+[GNU Affero General Public License v3.0 or later](LICENSE).

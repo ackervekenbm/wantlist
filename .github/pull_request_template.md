@@ -16,6 +16,7 @@ Fixes #
   - [ ] `docs/deploy/`
 - [ ] 🎨 Visuals up to date
   - [ ] Banner
+  - [ ] Screenshots of changed screens
 - [ ] 🔒 Nothing private
   - [ ] Made-up data only
   - [ ] No API keys or secrets
