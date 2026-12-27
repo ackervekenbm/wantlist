@@ -1,8 +1,10 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { useState, type CSSProperties } from 'react'
 import type { ModelHealth, RateLimit, ServerStatus } from '../../types'
 import { clockTime } from '../lib/format'
+import { applyTheme, readStyle, readTheme, STYLES, writeStyle } from '../lib/theme'
 import { BackLink } from './BackLink'
 import { Leader, Section } from './Leader'
 
@@ -25,7 +27,7 @@ export interface BuildInfo {
 
 const BUILD: BuildInfo = { sha: __BUILD_SHA__, time: __BUILD_TIME__, repo: __REPO__, license: __LICENSE__ }
 
-/** Models and keys as the server sees them (read-only, set in the server's environment), then the build. */
+/** The style, models and keys as the server sees them (read-only, set in the server's environment), then the build. */
 export function SettingsScreen({ status, build = BUILD }: { status: ServerStatus | null; build?: BuildInfo }) {
   const keySet = (name: string) => status?.keys.find((k) => k.name === name)?.set ?? false
   const chain = status?.models ?? []
@@ -36,6 +38,7 @@ export function SettingsScreen({ status, build = BUILD }: { status: ServerStatus
     <div className="screen">
       <BackLink />
       <h1 tabIndex={-1}>Settings</h1>
+      <StylePicker />
       {status && (
         <>
           <Section title="Research models" note="read-only, set in .env">
@@ -63,6 +66,39 @@ export function SettingsScreen({ status, build = BUILD }: { status: ServerStatus
       )}
       <About build={build} />
     </div>
+  )
+}
+
+function StylePicker() {
+  const [chosen, setChosen] = useState(readStyle)
+  return (
+    <Section title="Style" note="on this device">
+      <fieldset className="card styles" aria-label="Colours">
+        {STYLES.map((s) => (
+          <label key={s.id}>
+            <input
+              type="radio"
+              name="style"
+              checked={chosen === s.id}
+              onChange={() => {
+                writeStyle(s.id)
+                applyTheme(readTheme(), s.id)
+                setChosen(s.id)
+              }}
+            />
+            <span
+              className="swatch"
+              aria-hidden="true"
+              style={{ '--light': s.ground[0], '--dark': s.ground[1], '--on-light': s.accent[0], '--on-dark': s.accent[1] } as CSSProperties}
+            />
+            <span>
+              <b>{s.label}</b>
+              <span className="n">{s.hint}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+    </Section>
   )
 }
 

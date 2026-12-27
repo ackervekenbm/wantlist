@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it, vi } from 'vitest'
-import { applyTheme, nextTheme, readTheme, writeTheme } from './theme'
+import { applyTheme, nextTheme, readStyle, readTheme, writeStyle, writeTheme } from './theme'
 
 describe('theme', () => {
   it('toggles system → light → dark → system, writing and applying each', () => {
@@ -43,6 +43,13 @@ describe('theme', () => {
     expect(bar()).toEqual(['#ECE6DB', '#ECE6DB'])
     applyTheme('system')
     expect(bar()).toEqual(['#ECE6DB', '#12100D'])
+    writeStyle('blueprint')
+    applyTheme('system')
+    expect(document.documentElement.dataset.style).toBe('blueprint')
+    expect(bar()).toEqual(['#dfe7f1', '#0b1220'])
+    localStorage.setItem('wantlist.style', 'neon')
+    expect(readStyle()).toBe('quote-slip')
+    localStorage.removeItem('wantlist.style')
     document.head.innerHTML = ''
   })
 })

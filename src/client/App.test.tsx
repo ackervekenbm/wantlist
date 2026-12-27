@@ -260,7 +260,7 @@ describe('App', () => {
     const user = await renderApp('#/lists/wanted')
     await user.click(screen.getByRole('button', { name: /^Archive / }))
     await user.click(await screen.findByRole('button', { name: /^Archived\s*1$/ }))
-    await user.click(screen.getByRole('button', { name: /^Want .* again$/ }))
+    await user.click(screen.getByRole('button', { name: /^Want again: / }))
     await user.click(screen.getByRole('button', { name: /^Wanted\s*1$/ }))
     expect(screen.getByRole('button', { name: /^Archive / })).toBeInTheDocument()
     expect(api.writes().map((w) => w.body)).toEqual([{ list: 'archived' }, { list: 'wanted' }])

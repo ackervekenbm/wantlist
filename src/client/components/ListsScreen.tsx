@@ -104,7 +104,7 @@ export function ListsScreen({ ideas, tab, onTab, onOpen, onPatch, onRemove }: Pr
                     <button
                       type="button"
                       className="btn small quiet"
-                      aria-label={`Want ${title} again`}
+                      aria-label={`Want again: ${title}`}
                       onClick={() => onPatch(idea.id, { list: 'wanted' })}
                     >
                       Want again
