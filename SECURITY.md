@@ -23,6 +23,8 @@ when judging impact:
   put it behind a reverse proxy with authentication and HTTPS.
 - **Known host names only.** It answers to `localhost`, IP addresses and the
   names in `ALLOWED_HOSTS`, which closes DNS rebinding.
+- **Not inside another page.** Browsers refuse to show it in a frame on any
+  site, so no page can steer your clicks into it.
 - **No changes from other websites.** Every change must be a request that a
   browser won't send from another site without permission, which the server
   never gives (a POST must be labelled as JSON).
