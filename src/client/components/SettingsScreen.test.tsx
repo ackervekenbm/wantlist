@@ -80,7 +80,7 @@ describe('About', () => {
     const about = within(screen.getByRole('region', { name: 'About' }))
     expect(about.getByText('development build')).toBeInTheDocument()
     expect(href('ackervekenbm/wantlist')).toBe('https://github.com/ackervekenbm/wantlist')
-    expect(href('Report an issue')).toBe('https://github.com/ackervekenbm/wantlist/issues')
+    expect(href('Report an issue')).toBe('https://github.com/ackervekenbm/wantlist/issues/new?template=bug.yml&version=dev')
     expect(href('ackervekenbm')).toBe('https://github.com/ackervekenbm')
     expect(href('AGPL-3.0-or-later')).toBe('https://github.com/ackervekenbm/wantlist/blob/main/LICENSE')
   })
@@ -89,6 +89,7 @@ describe('About', () => {
     const build = { sha: 'abcdef1234567890', time: '2026-11-19T14:05:00+01:00', repo: 'someone/wantlist', license: 'MIT' }
     render(<SettingsScreen status={null} build={build} />)
     expect(href('abcdef1')).toBe('https://github.com/someone/wantlist/commit/abcdef1234567890')
+    expect(href('Report an issue')).toBe('https://github.com/someone/wantlist/issues/new?template=bug.yml&version=abcdef1234567890')
     expect(screen.getByText(/2026/)).toBeInTheDocument()
     expect(href('MIT')).toBe('https://github.com/someone/wantlist/blob/main/LICENSE')
     expect(href('someone')).toBe('https://github.com/someone')
