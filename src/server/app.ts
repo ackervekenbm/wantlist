@@ -63,6 +63,11 @@ export function createApp(opts: AppOptions): express.Express {
   const show = <T extends Idea | null>(idea: T): T => (idea && opts.partners ? (opts.partners.withPartners(idea) as T) : idea)
   const saving = (url: string, price: number) => opts.partners?.saving?.(url, price) ?? 0
   const rankFor = (offers: OfferPick[], idea: Idea) => rankOffers(offers, idea.target ?? ANY_TARGET, saving)
+  // The app has no login: a page that frames it could steer your clicks into it (clickjacking).
+  app.use((_req, res, next) => {
+    res.set('Content-Security-Policy', "frame-ancestors 'none'")
+    next()
+  })
   app.use(hostGuard(opts.allowedHosts))
   app.use(jsonPostsOnly)
   app.use(express.json({ limit: '16kb' }))
