@@ -1,12 +1,11 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useState, type CSSProperties } from 'react'
 import type { ModelHealth, RateLimit, ServerStatus } from '../../types'
 import { clockTime } from '../lib/format'
-import { applyTheme, readStyle, readTheme, STYLES, writeStyle } from '../lib/theme'
 import { BackLink } from './BackLink'
 import { Leader, Section } from './Leader'
+import { StylePicker } from './StylePicker'
 
 const PROVIDERS: Record<string, { name: string; key: string; dashboard: string }> = {
   gemini: { name: 'Gemini', key: 'GEMINI_API_KEY', dashboard: 'https://aistudio.google.com/usage' },
@@ -66,39 +65,6 @@ export function SettingsScreen({ status, build = BUILD }: { status: ServerStatus
       )}
       <About build={build} />
     </div>
-  )
-}
-
-function StylePicker() {
-  const [chosen, setChosen] = useState(readStyle)
-  return (
-    <Section title="Style" note="on this device">
-      <fieldset className="card styles" aria-label="Colours">
-        {STYLES.map((s) => (
-          <label key={s.id}>
-            <input
-              type="radio"
-              name="style"
-              checked={chosen === s.id}
-              onChange={() => {
-                writeStyle(s.id)
-                applyTheme(readTheme(), s.id)
-                setChosen(s.id)
-              }}
-            />
-            <span
-              className="swatch"
-              aria-hidden="true"
-              style={{ '--light': s.ground[0], '--dark': s.ground[1], '--on-light': s.accent[0], '--on-dark': s.accent[1] } as CSSProperties}
-            />
-            <span>
-              <b>{s.label}</b>
-              <span className="n">{s.hint}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-    </Section>
   )
 }
 

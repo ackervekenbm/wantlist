@@ -78,6 +78,7 @@ describe('HomeScreen', () => {
     expect(screen.getByLabelText('What do you want?')).toBeInTheDocument()
     expect(screen.getByLabelText('loading')).toBeInTheDocument()
     expect(screen.queryByText('Nothing on the list.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
   })
 
   it('says so when nothing needs you', () => {
@@ -122,9 +123,10 @@ describe('HomeScreen', () => {
     expect(screen.getByRole('status')).toHaveTextContent(`Research picks up again around ${clockTime('2026-11-12T09:00:00')}.`)
   })
 
-  it('welcomes you with zero ideas', () => {
+  it('welcomes you with zero ideas, and the styles to pick from', () => {
     renderHome({ ideas: [] })
     expect(screen.getByText('Nothing on the list.')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: /Pick a style/ })).getAllByRole('radio')).toHaveLength(3)
     expect(screen.queryByRole('navigation', { name: 'Lists' })).not.toBeInTheDocument()
   })
 

@@ -11,6 +11,7 @@ import { IdeaForm } from './IdeaForm'
 import { Leader, Section } from './Leader'
 import type { ListTab } from '../lib/route'
 import { TABS } from './ListsScreen'
+import { StylePicker } from './StylePicker'
 
 interface Props {
   ideas: Idea[]
@@ -75,13 +76,16 @@ export function HomeScreen({ ideas, status, selectedId, selectedList = null, onO
       {!loaded ? (
         <Skeleton />
       ) : ideas.length === 0 ? (
-        <div className="card welcome">
-          <p className="welcome-title">Nothing on the list.</p>
-          <p>
-            Type something you've been meaning to buy. wantlist researches it in the background (Belgian shops, prices
-            in euro) and comes back with a few picks, checked prices and links.
-          </p>
-        </div>
+        <>
+          <div className="card welcome">
+            <p className="welcome-title">Nothing on the list.</p>
+            <p>
+              Type something you've been meaning to buy. wantlist researches it in the background (Belgian shops, prices
+              in euro) and comes back with a few picks, checked prices and links.
+            </p>
+          </div>
+          <StylePicker title="Pick a style" note="or later, in Settings" />
+        </>
       ) : (
         <>
           <Section title="Needs you" count={needs.length}>
