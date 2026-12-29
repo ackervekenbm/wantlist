@@ -66,6 +66,9 @@ export function Sheet({ open, onClose, title, children }: Props) {
   )
 }
 
+// Outside the component, so it runs once per message and not again on every poll.
+const showError = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'nearest' })
+
 function ErrorLine() {
   const error = useContext(SheetError)
   // An error from before the sheet opened is not about this form.
@@ -73,7 +76,7 @@ function ErrorLine() {
   if (old !== null && error !== old) setOld(null)
   if (!error || error === old) return null
   return (
-    <p className="form-error sheet-error" role="alert" ref={(el) => el?.scrollIntoView?.({ block: 'nearest' })}>
+    <p className="form-error sheet-error" role="alert" ref={showError}>
       {error}
     </p>
   )
