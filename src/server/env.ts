@@ -29,6 +29,7 @@ export function env(name: string, fallback: string): string {
 export function envInt(name: string, fallback: number): number {
   const raw = process.env[name]
   if (raw === undefined || raw === '') return fallback
-  const n = Number.parseInt(raw, 10)
-  return Number.isNaN(n) ? fallback : n
+  // '15m' is not 15: a number with anything behind it falls back too.
+  const n = Number(raw)
+  return Number.isInteger(n) ? n : fallback
 }

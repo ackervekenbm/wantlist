@@ -144,7 +144,8 @@
   works (re-verified Oct 2026), hence the server-side Serper search and page
   reading. The 2.5-flash line is retired for new users: it 404s on
   `generateContent` though the models list still shows it. Serper's free signup
-  is 2,500 one-time credits (6 months; one idea ≈ 2–4 searches); DuckDuckGo HTML
+  is 2,500 one-time credits (6 months; one round ≈ 2–4
+  searches, at most 12, and a retry pays again); DuckDuckGo HTML
   scraping was rejected (CAPTCHA for bots). Backoff on 429s,
   surface errors per idea instead of failing the run.
 - research quality is only as good as the pass-1 prompt + acquired page text;

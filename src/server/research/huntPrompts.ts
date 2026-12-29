@@ -157,7 +157,9 @@ export function normalizeSelect(
         seen.add(normalizeUrl(o.url)),
     )
     .slice(0, SELECT_MAX)
-  if (out.length === 0) throw new ResearchError('hunt selection has no usable offer', { kind: 'invalid' })
+  // An empty list says no result fits. No list, or only entries that can't be used, is a bad answer: ask the next model.
+  const nothingFits = Array.isArray(offers) && offers.length === 0
+  if (out.length === 0 && !nothingFits) throw new ResearchError('hunt selection has no usable offer', { kind: 'invalid' })
   return out
 }
 
