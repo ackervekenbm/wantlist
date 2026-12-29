@@ -222,6 +222,16 @@ describe('client hosting', () => {
     expect(res.headers['cache-control']).toBe('no-cache')
     await api.get('/api/missing').expect(404)
   })
+
+  it('serves the shell when installed under a dot folder', async () => {
+    const dir = path.join(tempDir(), '.local', 'dist')
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'index.html'), '<title>wantlist</title>')
+    const { api } = setup({ clientDist: dir })
+    const res = await api.get('/some/route').expect(200)
+    expect(res.text).toContain('<title>wantlist</title>')
+    expect(res.headers['cache-control']).toBe('no-cache')
+  })
 })
 
 describe('API: refine rounds', () => {
