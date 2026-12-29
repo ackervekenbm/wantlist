@@ -7,8 +7,11 @@ import { IdeaScreen } from './components/IdeaScreen'
 import { shownTitle } from './lib/triage'
 import { ListsScreen } from './components/ListsScreen'
 import { SettingsScreen } from './components/SettingsScreen'
+import { LoadFailed } from './components/LoadFailed'
+import { SheetError } from './components/Sheet'
 import { Shell } from './components/Shell'
 import { TopBar } from './components/TopBar'
+import { UndoToast } from './components/UndoToast'
 import { useIdeas } from './hooks/useIdeas'
 import { goHome, useRoute, type Route } from './lib/route'
 import { applyTheme, readTheme, writeTheme, type Theme } from './lib/theme'
@@ -29,6 +32,8 @@ export function App() {
   const currentId = state.status?.current?.ideaId
   const current = state.ideas.find((i) => i.id === currentId)
 
+  const loadFailed = !state.loaded && state.loadError && <LoadFailed error={state.loadError} onRetry={state.reload} />
+
   const left = (
     <div className="app">
       <TopBar
@@ -44,6 +49,8 @@ export function App() {
 
       <HomeScreen
         loaded={state.loaded}
+        // Off home, the main area says so.
+        loadFailed={loadFailed && route.name !== 'home' ? <></> : loadFailed}
         ideas={state.ideas}
         status={state.status}
         selectedId={route.name === 'idea' ? route.id : null}
@@ -59,8 +66,8 @@ export function App() {
 
   // Home's main area holds only the add box (a PC shows it there), so no skeleton.
   const right = !state.loaded && route.name !== 'home' ? (
-    <div className="screen" aria-busy="true">
-      <Skeleton />
+    <div className="screen" aria-busy={!loadFailed}>
+      {loadFailed || <Skeleton />}
     </div>
   ) : route.name === 'settings' ? (
     <SettingsScreen status={state.status} />
@@ -86,44 +93,46 @@ export function App() {
   ) : null
 
   return (
-    <Shell
-      route={route}
-      left={left}
-      right={right}
-      banner={
-        state.error && (
-          <div className="banner" role="alert">
-            <span>{state.error}</span>
-            <button type="button" className="banner-close" onClick={state.dismissError}>
-              Dismiss
-            </button>
-          </div>
-        )
-      }
-      toast={
-        state.bought ? (
-          <div className="toast" role="status">
-            <span>
-              {state.bought.covered
-                ? `Covered. ${state.bought.title} sleeps in the Pantry until you're running low.`
-                : `Bought. ${state.bought.title} moved to Bought.`}
-            </span>
-            <button type="button" onClick={() => void state.undoBuy().catch(() => {})}>
-              Undo
-            </button>
-          </div>
-        ) : (
-          state.removed && (
-          <div className="toast" role="status">
-            <span>Removed “{truncate(state.removed.text, 40)}”</span>
-            <button type="button" onClick={state.undoRemove}>
-              Undo
-            </button>
-          </div>
+    <SheetError value={state.error}>
+      <Shell
+        route={route}
+        left={left}
+        right={right}
+        banner={
+          state.error && (
+            <div className="banner" role="alert">
+              <span>{state.error}</span>
+              <button type="button" className="banner-close" onClick={state.dismissError}>
+                Dismiss
+              </button>
+            </div>
           )
-        )
-      }
-    />
+        }
+        toast={
+          state.bought ? (
+            <UndoToast
+              key={`bought-${state.bought.purchaseId}`}
+              text={
+                state.bought.covered
+                  ? `Covered. ${state.bought.title} sleeps in the Pantry until you're running low.`
+                  : `Bought. ${state.bought.title} moved to Bought.`
+              }
+              onUndo={() => void state.undoBuy().catch(() => {})}
+              onHold={state.holdUndo}
+            />
+          ) : (
+            state.removed && (
+              <UndoToast
+                key={`removed-${state.removed.id}`}
+                text={`Removed “${truncate(state.removed.text, 40)}”`}
+                onUndo={state.undoRemove}
+                onHold={state.holdUndo}
+              />
+            )
+          )
+        }
+      />
+    </SheetError>
   )
 }
 

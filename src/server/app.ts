@@ -6,7 +6,18 @@ import path from 'node:path'
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express'
 import type { ApiKeyState, Condition, HuntTarget, Idea, IdeaList, IdeaMode, IdeaPatch, ModelHealth, NewIdea, Pick as OfferPick, PickPatch, Preferences, Reaction, ServerStatus } from '../types'
 import { cents } from '../types/bulk'
-import { PREF_ITEMS_MAX, PREF_ITEM_CHARS, PREF_SUMMARY_CHARS, QUANTITY_MAX, REASON_MAX, TITLE_MAX } from '../types/limits'
+import {
+  PREF_ITEMS_MAX,
+  PREF_ITEM_CHARS,
+  PREF_SUMMARY_CHARS,
+  QUANTITY_MAX,
+  REASON_MAX,
+  TARGET_EXCLUDE_CHARS,
+  TARGET_EXCLUDE_MAX,
+  TARGET_TEXT_MAX,
+  TARGET_UNIT_MAX,
+  TITLE_MAX,
+} from '../types/limits'
 import type { WlDb } from './db'
 import {
   BusyError,
@@ -26,6 +37,7 @@ import {
   startHunt,
   undoPurchase,
   updateIdea,
+  waitingIdeaId,
 } from './db'
 import { hostGuard, jsonPostsOnly } from './guard'
 import type { Partners } from './partners'
@@ -109,7 +121,8 @@ export function createApp(opts: AppOptions): express.Express {
   app.post('/api/ideas', (req, res) => {
     const parsed = parseNewIdea(req.body)
     if (typeof parsed === 'string') return badRequest(res, parsed)
-    const id = createIdea(db, parsed)
+    // Sent again after its answer got lost: the same idea, not a second one that spends the free quota too.
+    const id = waitingIdeaId(db, parsed) ?? createIdea(db, parsed)
     worker.kick()
     res.status(201).json(show(getIdea(db, id)))
   })
@@ -378,10 +391,6 @@ const isQuantity = (v: unknown): v is number => Number.isInteger(v) && (v as num
 
 const MODES: readonly IdeaMode[] = ['explore', 'hunt']
 const CONDITIONS: readonly Condition[] = ['new', 'refurbished', 'used', 'any']
-const TARGET_TEXT_MAX = 120
-const TARGET_EXCLUDE_MAX = 6
-const TARGET_EXCLUDE_CHARS = 60
-const TARGET_UNIT_MAX = 20
 
 function parseTarget(raw: unknown): HuntTarget | null | string {
   if (raw === null) return null

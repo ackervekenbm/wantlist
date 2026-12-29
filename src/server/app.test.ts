@@ -153,6 +153,17 @@ describe('API', () => {
     expect(cleared.body).toMatchObject({ budget: null, notes: null })
   })
 
+  it('keeps one idea when the same one is added again while it waits', async () => {
+    const { db, api } = setup()
+    const idea = { text: 'fan', budget: 150, notes: 'white' }
+    const { id } = (await api.post('/api/ideas').send(idea).expect(201)).body
+    expect((await api.post('/api/ideas').send(idea).expect(201)).body.id).toBe(id)
+    expect((await api.post('/api/ideas').send({ ...idea, budget: 100 }).expect(201)).body.id).not.toBe(id)
+    claimIdea(db, id)
+    completeIdea(db, id, researchResult())
+    expect((await api.post('/api/ideas').send(idea).expect(201)).body.id).not.toBe(id)
+  })
+
   it('marks an idea bought with a snapshot of the chosen pick', async () => {
     const { db, api } = setup()
     const id = seedDone(db)

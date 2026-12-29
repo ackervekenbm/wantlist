@@ -55,7 +55,7 @@ function BoughtForm({ idea, offer, onClose, onSave }: Props & { offer: Pick }) {
       await onSave({ pickId: offer.id, quantity: qty ?? 1, paid: amount, refill })
       onClose()
     } catch {
-      // The hook shows why in the banner; the sheet stays open.
+      // The sheet stays open and shows why.
       setBusy(false)
     }
   }

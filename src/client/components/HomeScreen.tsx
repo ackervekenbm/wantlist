@@ -28,12 +28,14 @@ interface Props {
   onNewIdea: () => void
   /** False until the first fetch answers: capture works, the sections wait. */
   loaded?: boolean
+  /** Shown instead of the sections when the first load failed. */
+  loadFailed?: ReactNode
 }
 
 const NEED_ORDER: Need[] = ['react', 'offer', 'nothing-new', 'stopped']
 
 /** Capture, what needs you, what the researcher is on, and the list tiles. */
-export function HomeScreen({ ideas, status, selectedId, selectedList = null, onOpen, onLists, onRunningLow, onAdd, onNewIdea, loaded = true }: Props) {
+export function HomeScreen({ ideas, status, selectedId, selectedList = null, onOpen, onLists, onRunningLow, onAdd, onNewIdea, loaded = true, loadFailed }: Props) {
   // React first, then nothing new, then stopped; sort is stable, so server order holds within a group.
   const needs = ideas
     .flatMap((i) => {
@@ -74,7 +76,7 @@ export function HomeScreen({ ideas, status, selectedId, selectedList = null, onO
       )}
 
       {!loaded ? (
-        <Skeleton />
+        loadFailed || <Skeleton />
       ) : ideas.length === 0 ? (
         <>
           <div className="card welcome">

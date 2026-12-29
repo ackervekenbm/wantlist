@@ -3,7 +3,7 @@
 
 import { useId, useState, type FormEvent } from 'react'
 import type { Condition, HuntTarget } from '../../types'
-import { QUANTITY_MAX } from '../../types/limits'
+import { QUANTITY_MAX, TARGET_TEXT_MAX } from '../../types/limits'
 import { HuntIcon, PencilIcon } from './icons'
 import { Sheet } from './Sheet'
 
@@ -108,7 +108,7 @@ function TargetForm({ target, hasOffers, onCancel, onSave }: Pick<Props, 'target
       const n = qty !== null && qty > 1 ? qty : null
       await onSave({ ...target, product: product.trim(), variant: variant.trim(), condition, exclude: items, quantity: n }, again)
     } catch {
-      // The hook shows why in the banner; the sheet stays open.
+      // The sheet stays open and shows why.
       setBusy(false)
     }
   }
@@ -123,7 +123,7 @@ function TargetForm({ target, hasOffers, onCancel, onSave }: Pick<Props, 'target
         <label htmlFor={`${id}-p`} className="form-label">
           Product
         </label>
-        <input id={`${id}-p`} className="input" maxLength={120} value={product} onChange={(e) => setProduct(e.target.value)} />
+        <input id={`${id}-p`} className="input" maxLength={TARGET_TEXT_MAX} value={product} onChange={(e) => setProduct(e.target.value)} />
       </div>
       <div className="form-details">
         <div className="form-field">
@@ -145,7 +145,7 @@ function TargetForm({ target, hasOffers, onCancel, onSave }: Pick<Props, 'target
           <input
             id={`${id}-v`}
             className="input"
-            maxLength={120}
+            maxLength={TARGET_TEXT_MAX}
             value={variant}
             placeholder="size, colour, pack…"
             onChange={(e) => setVariant(e.target.value)}

@@ -27,6 +27,7 @@ import type {
 } from '../types'
 import { isCovered } from '../types'
 import { cents } from '../types/bulk'
+import { TARGET_EXCLUDE_CHARS, TARGET_EXCLUDE_MAX, TARGET_TEXT_MAX, TARGET_UNIT_MAX } from '../types/limits'
 import { parsePriceEur } from './research/product'
 
 export type WlDb = Database.Database
@@ -325,6 +326,17 @@ export function createIdea(db: WlDb, idea: string | NewIdea): number {
   return Number(info.lastInsertRowid)
 }
 
+/** An idea with exactly these words, budget and notes that still waits for its first round; null when there is none. */
+export function waitingIdeaId(db: WlDb, { text, budget = null, notes = null }: NewIdea): number | null {
+  const row = db
+    .prepare(
+      `SELECT id FROM ideas WHERE text = ? AND budget IS ? AND notes IS ? AND list = 'wanted' AND round = 0
+         AND status IN ('queued', 'researching')`,
+    )
+    .get(text.trim(), budget, notes?.trim() || null) as { id: number } | undefined
+  return row?.id ?? null
+}
+
 export class PatchError extends Error {}
 
 /** The idea is being researched, so an edit that restarts or steers research must wait. */
@@ -388,9 +400,13 @@ export function updateIdea(db: WlDb, id: number, patch: IdeaPatch, now = new Dat
       if (patch.list === 'bought' && patch.boughtPickId != null) {
         const pick = idea.picks.find((p) => p.id === patch.boughtPickId)
         if (!pick) throw new PatchError('that pick does not belong to this idea')
-        bought = { title: pick.title, shop: pick.shop, url: pick.url, price: pick.price, at: now.toISOString() }
-        if (pick.price != null) {
-          insertPurchase(db, idea, { title: pick.title, shop: pick.shop, url: pick.url, packs: 1, unitsPerPack: null, paid: pick.price }, now)
+        if (idea.list === 'bought' && idea.bought?.url === pick.url) {
+          bought = idea.bought // a second tap: this purchase is recorded already
+        } else {
+          bought = { title: pick.title, shop: pick.shop, url: pick.url, price: pick.price, at: now.toISOString() }
+          if (pick.price != null) {
+            insertPurchase(db, idea, { title: pick.title, shop: pick.shop, url: pick.url, packs: 1, unitsPerPack: null, paid: pick.price }, now)
+          }
         }
       } else if (patch.list === 'bought' && patch.boughtPickId === undefined) {
         // Moving to bought without naming a pick keeps an earlier snapshot.
@@ -609,7 +625,8 @@ export function huntSources(db: WlDb, id: number): HuntSource[] {
 
 /**
  * Records what was paid (a pick of this idea, or null for something else),
- * moves the idea to bought and keeps the `bought` snapshot.
+ * moves the idea to bought and keeps the `bought` snapshot. The same purchase
+ * again, while the idea is still bought, is a repeated request: nothing changes.
  */
 export function recordPurchase(db: WlDb, id: number, input: NewPurchase, now = new Date()): Idea | null | 'bad-pick' {
   return db.transaction(() => {
@@ -618,14 +635,20 @@ export function recordPurchase(db: WlDb, id: number, input: NewPurchase, now = n
     const pick = input.pickId === null ? null : idea.picks.find((p) => p.id === input.pickId)
     if (pick === undefined) return 'bad-pick'
     const offer = pick?.offer
+    const url = pick?.url ?? null
+    const packs = (offer?.packs ?? 1) * (input.quantity ?? 1)
+    const last = idea.purchases[0]
+    if (idea.list === 'bought' && idea.bought?.at === last?.at && idea.refill === input.refill && last?.url === url && last.packs === packs && last.paid === input.paid) {
+      return idea
+    }
     insertPurchase(
       db,
       idea,
       {
         title: pick?.title ?? idea.title ?? idea.text,
         shop: pick?.shop ?? null,
-        url: pick?.url ?? null,
-        packs: (offer?.packs ?? 1) * (input.quantity ?? 1),
+        url,
+        packs,
         unitsPerPack: offer?.unitsPerPack ?? null,
         paid: input.paid,
       },
@@ -751,7 +774,7 @@ function toIdea(row: IdeaRow, picks: Pick[], purchases: Purchase[]): Idea {
   return {
     ...row,
     modeByOwner: row.modeByOwner === 1,
-    target: parseJson<HuntTarget>(row.target),
+    target: parseTarget(row.target),
     targetByOwner: row.targetByOwner === 1,
     refill: row.refill === null ? null : row.refill === 1,
     purchases,
@@ -774,6 +797,21 @@ function toPick(row: PickRow): Pick {
     suppliers: parseSuppliers(row.suppliers),
     offer: parseJson<OfferFacts>(row.offer),
   }
+}
+
+/** Cut to what an edit may hold: models and shop titles write longer ones, and saving those again would be refused. */
+function parseTarget(raw: string | null): HuntTarget | null {
+  const t = parseJson<HuntTarget>(raw)
+  const cut = (s: string | null | undefined, max: number) => (s ?? '').slice(0, max).trim()
+  return (
+    t && {
+      ...t,
+      product: cut(t.product, TARGET_TEXT_MAX),
+      variant: cut(t.variant, TARGET_TEXT_MAX),
+      exclude: (t.exclude ?? []).slice(0, TARGET_EXCLUDE_MAX).map((x) => cut(x, TARGET_EXCLUDE_CHARS)),
+      unit: cut(t.unit, TARGET_UNIT_MAX) || null,
+    }
+  )
 }
 
 function parseJson<T>(raw: string | null): T | null {

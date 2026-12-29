@@ -65,7 +65,65 @@ describe('useIdeas reactions', () => {
   })
 })
 
+describe('useIdeas polls', () => {
+  const poll = () => document.dispatchEvent(new Event('visibilitychange'))
+
+  it('a poll answered while a save is under way does not undo it', async () => {
+    const { fake, result } = await setup()
+    const answer = fake.fetch.getMockImplementation()!
+    let save!: () => void
+    fake.fetch.mockImplementation(async (input, init) => {
+      if (init?.method === 'PATCH') await new Promise<void>((r) => (save = r))
+      return answer(input, init)
+    })
+    let done!: Promise<void>
+    act(() => {
+      done = result.current.react(1, { reaction: 'yes' })
+    })
+    await act(async () => poll())
+    expect(result.current.ideas[0].picks[0].reaction).toBe('yes')
+    await act(async () => {
+      save()
+      await done
+    })
+    expect(result.current.ideas[0].picks[0].reaction).toBe('yes')
+  })
+
+  it('an older poll does not replace a newer one', async () => {
+    const { fake, result } = await setup()
+    const release = fake.holdNextList()
+    await act(async () => poll())
+    await fetch('/api/ideas', { method: 'POST', body: JSON.stringify({ text: 'from another device' }) })
+    await act(async () => poll())
+    expect(result.current.ideas).toHaveLength(2)
+    await act(async () => release())
+    expect(result.current.ideas).toHaveLength(2)
+  })
+})
+
 describe('useIdeas removal', () => {
+  it('shows the idea again when the delete fails', async () => {
+    const { fake, result } = await setup()
+    const answer = fake.fetch.getMockImplementation()!
+    fake.fetch.mockImplementation((input, init) =>
+      init?.method === 'DELETE' ? Promise.reject(new TypeError('Failed to fetch')) : answer(input, init),
+    )
+    act(() => result.current.remove(1))
+    await act(async () => void window.dispatchEvent(new Event('pagehide')))
+    expect(result.current.error).toMatch(/reach the server/)
+    expect(result.current.ideas).toHaveLength(1)
+  })
+
+  it('finishes a removal before it adds, so the same idea is not deleted afterwards', async () => {
+    const { fake, result } = await setup()
+    act(() => result.current.remove(1))
+    await act(() => result.current.add({ text: 'the same again' }))
+    expect(result.current.removed).toBeNull()
+    act(() => void window.dispatchEvent(new Event('pagehide')))
+    expect(result.current.ideas).toHaveLength(1)
+    expect(fake.writes().map((w) => w.method)).toEqual(['DELETE', 'POST'])
+  })
+
   it('a poll that started before the delete does not bring the idea back', async () => {
     const { fake, result } = await setup()
     act(() => result.current.remove(1))
