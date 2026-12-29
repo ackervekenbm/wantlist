@@ -370,7 +370,14 @@ describe('App', () => {
     fireEvent.click(sheet)
     expect(text).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
     expect(await within(sheet).findByRole('alert')).toHaveTextContent('database is locked')
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      await new Promise((done) => setTimeout(done, 20))
+    })
+    expect(scroll).not.toHaveBeenCalled()
+    scroll.mockRestore()
     expect(within(sheet).getByLabelText('What do you want?')).toHaveValue('broken now')
   })
 

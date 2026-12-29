@@ -3,9 +3,10 @@
 Routes, database and worker. The research engine and the partner programs have
 their own `AGENTS.md` in `research/` and `partners/`.
 
-- `src/server/index.ts` — bootstrap only: env, DB, requeue ideas a restart
-  interrupted (`recoverInterrupted`), engine + worker, `listen` on
-  `0.0.0.0:3000` (`HOST`/`PORT`), and a SIGTERM/SIGINT shutdown that stops the
+- `src/server/index.ts` — bootstrap only: env, DB, engine + worker, `listen` on
+  `0.0.0.0:3000` (`HOST`/`PORT`), and only once that worked: requeue ideas a
+  restart interrupted (`recoverInterrupted`) and start the worker (a second
+  start on a taken port must not touch them). Then a SIGTERM/SIGINT shutdown that stops the
   worker, drains the server and closes the DB.
 - `src/server/app.ts` — `createApp({db, worker, missingKeys, clientDist})`:
   every `/api/*` route, JSON 404s/400s/500s, and the built client
@@ -65,7 +66,8 @@ their own `AGENTS.md` in `research/` and `partners/`.
   (condition from the idea's words, else new) and clears the `bought` snapshot;
   it also stores that pick's shops in `hunt_from` (migration 8, `HuntSource[]`,
   read by `huntSources`; the worker passes them as `huntFrom` on every run); `recordPurchase` writes the
-  purchase, the `bought` snapshot, `list = 'bought'` and `refill`;
+  purchase, the `bought` snapshot, `list = 'bought'` and `refill`, and changes nothing
+  when the same purchase arrives again while it is still the bought one;
   `runningLow` (covered only) clears the snapshot and re-queues; `moveToPantry` turns any bought idea into a covered one (hunt, owner's choice, `refill = 1`, target drafted from the
   `bought` snapshot when it has none, `hunt_from` from it when empty; no run queued); `undoPurchase` deletes one and, if it
   was the newest, puts the idea back on wanted. Routes: `PATCH /api/ideas/:id`
@@ -75,7 +77,10 @@ their own `AGENTS.md` in `research/` and `partners/`.
   `DELETE /api/purchases/:id` (the undo). A purchase also takes `quantity`
   (packs × quantity are stored, per item price whenever that is above one).
   A PATCH with a `target` re-ranks the newest hunt round in place
-  (`rerankHunt`), so a new quantity needs no run.
+  (`rerankHunt`), so a new quantity needs no run. A stored target is cut to the
+  `TARGET_*` limits on read (`parseTarget`): models write longer ones than a
+  PATCH accepts. `POST /api/ideas` with the words, budget and notes of an idea
+  that still waits for its first round answers with that idea (`waitingIdeaId`).
 - `src/server/worker.ts` — in-process worker with per-instance state. A pass
   first requeues an idea the last one could not save (still `researching`), then
   researches the **due** ideas one at a time, oldest first, until none is left.

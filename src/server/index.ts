@@ -14,9 +14,6 @@ import { createWorker } from './worker'
 loadEnv()
 
 const db = openDb(env('DATA_DIR', path.join(process.cwd(), 'data')))
-const recovered = recoverInterrupted(db)
-if (recovered > 0) console.log(`[worker] requeued ${recovered} idea(s) interrupted by a restart`)
-
 const partners = Partners.fromEnv(process.env.PARTNER_PROGRAMS, { log: (msg) => console.log(`[partners] ${msg}`) })
 
 const serperKey = process.env.SERPER_API_KEY
@@ -55,7 +52,12 @@ const app = createApp({
 
 const host = env('HOST', '0.0.0.0')
 const port = envInt('PORT', 3000)
-const server = app.listen(port, host, () => {
+const server = app.listen(port, host, (err?: Error) => {
+  // Express calls this for a failed start too (port taken, no such address).
+  if (err) throw err
+  // Only now: when the port is taken, a running wantlist may own these ideas.
+  const recovered = recoverInterrupted(db)
+  if (recovered > 0) console.log(`[worker] requeued ${recovered} idea(s) interrupted by a restart`)
   console.log(`wantlist listening on http://${host}:${port}`)
   if (engine) {
     console.log(`[llm] chain: ${router?.ids.join(' -> ')}`)

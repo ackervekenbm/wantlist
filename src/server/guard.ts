@@ -10,7 +10,9 @@ import type { RequestHandler } from 'express'
  * Such a page always sends its own name, so `localhost` and IP addresses are safe to answer.
  */
 export function hostGuard(allowedHosts = ''): RequestHandler {
-  const allowed = new Set(allowedHosts.split(',').map((h) => h.trim().toLowerCase()).filter(Boolean))
+  // A name copied from the address bar may come with https://, a port or a slash: keep just the name.
+  const nameOf = (h: string) => h.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[:/].*$/, '')
+  const allowed = new Set(allowedHosts.split(',').map(nameOf).filter(Boolean))
   return (req, res, next) => {
     const host = (req.headers.host ?? '').toLowerCase()
     // Without the port; an IPv6 address comes in brackets.

@@ -67,7 +67,7 @@ export function Sheet({ open, onClose, title, children }: Props) {
 }
 
 // Outside the component, so it runs once per message and not again on every poll.
-const showError = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'nearest' })
+const showError = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' })
 
 function ErrorLine() {
   const error = useContext(SheetError)

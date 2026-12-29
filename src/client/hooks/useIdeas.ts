@@ -165,7 +165,7 @@ export function useIdeas(): IdeasState & IdeasActions {
     clearTimeout(undoTimer.current)
     pendingDelete.current = null
     setRemoved(null)
-    void write(() => api.deleteIdea(id, { keepalive })).catch((err: Error) => setError(err.message))
+    return write(() => api.deleteIdea(id, { keepalive })).catch((err: Error) => setError(err.message))
   }, [write])
 
   // One toast at a time, so one timer.
@@ -208,6 +208,9 @@ export function useIdeas(): IdeasState & IdeasActions {
     bought,
     add: async (idea) => {
       // The capture box shows its own error, so this one stays quiet.
+      setError(null)
+      // A removal goes first: the server must not answer with the idea that is about to be deleted.
+      await flushDelete()
       const created = await write(() => api.addIdea(idea))
       // Sent again after a lost answer, it may be on the list already.
       setIdeas((list) => [created, ...list.filter((i) => i.id !== created.id)])
@@ -294,6 +297,7 @@ export function useIdeas(): IdeasState & IdeasActions {
         replace(await write(() => api.undoPurchase(bought.purchaseId)))
       }),
     remove: (id) => {
+      setError(null)
       flushDelete()
       setBought(null)
       const idea = ideas.find((i) => i.id === id) ?? null

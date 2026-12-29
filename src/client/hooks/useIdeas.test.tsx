@@ -114,6 +114,16 @@ describe('useIdeas removal', () => {
     expect(result.current.ideas).toHaveLength(1)
   })
 
+  it('finishes a removal before it adds, so the same idea is not deleted afterwards', async () => {
+    const { fake, result } = await setup()
+    act(() => result.current.remove(1))
+    await act(() => result.current.add({ text: 'the same again' }))
+    expect(result.current.removed).toBeNull()
+    act(() => void window.dispatchEvent(new Event('pagehide')))
+    expect(result.current.ideas).toHaveLength(1)
+    expect(fake.writes().map((w) => w.method)).toEqual(['DELETE', 'POST'])
+  })
+
   it('a poll that started before the delete does not bring the idea back', async () => {
     const { fake, result } = await setup()
     act(() => result.current.remove(1))
