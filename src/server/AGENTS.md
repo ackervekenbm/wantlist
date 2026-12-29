@@ -3,9 +3,10 @@
 Routes, database and worker. The research engine and the partner programs have
 their own `AGENTS.md` in `research/` and `partners/`.
 
-- `src/server/index.ts` — bootstrap only: env, DB, requeue ideas a restart
-  interrupted (`recoverInterrupted`), engine + worker, `listen` on
-  `0.0.0.0:3000` (`HOST`/`PORT`), and a SIGTERM/SIGINT shutdown that stops the
+- `src/server/index.ts` — bootstrap only: env, DB, engine + worker, `listen` on
+  `0.0.0.0:3000` (`HOST`/`PORT`), and only once that worked: requeue ideas a
+  restart interrupted (`recoverInterrupted`) and start the worker (a second
+  start on a taken port must not touch them). Then a SIGTERM/SIGINT shutdown that stops the
   worker, drains the server and closes the DB.
 - `src/server/app.ts` — `createApp({db, worker, missingKeys, clientDist})`:
   every `/api/*` route, JSON 404s/400s/500s, and the built client
