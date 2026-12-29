@@ -104,7 +104,9 @@
   `GROQ_API_KEY` → optional `OPENROUTER_API_KEY`. Each entry carries its `modelSource` (`default` / `env`); `apiKeys(env)` reports which keys are set, never values.
 - `src/server/research/product.ts` — structured product data from a shop page:
   schema.org JSON-LD (`Product`, `@graph`, a `BuyAction`'s `object`, `ProductGroup` variants, `Offer` /
-  `AggregateOffer`; EUR only; cheapest in-stock offer wins), OpenGraph /
+  `AggregateOffer`; EUR only; the page's own product before a list entry, the
+  offer for this very URL before other variants, new before used, then the
+  cheapest in stock), OpenGraph /
   `product:*` meta and microdata `<meta>` / `<link itemprop>` as the fallback. `parsePriceEur` reads Belgian formats
   ("€ 1.299,00", "129,-"; a lone separator before exactly three digits is a
   thousands separator). Prices are numbers (EUR) everywhere from here on; rows
