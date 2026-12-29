@@ -626,15 +626,19 @@ describe('hunt mode', () => {
     expect(recordPurchase(db, id, { ...input, quantity: 3 })).toMatchObject({ purchases: [{ packs: 9 }, { packs: 6 }] })
     runningLow(db, id)
     expect((recordPurchase(db, id, input) as Idea).purchases).toHaveLength(3)
+    // Marked as something else since: this is a new purchase.
+    updateIdea(db, id, { list: 'wanted' })
+    updateIdea(db, id, { list: 'bought', boughtPickId: null })
+    expect((recordPurchase(db, id, input) as Idea).purchases).toHaveLength(4)
   })
 
   it('cuts a target the model wrote too long to what an edit accepts', () => {
     const { db } = tempDb()
     const id = createIdea(db, 'Feliway refill')
-    const long = 'x'.repeat(200)
+    const long = 'x'.repeat(400)
     completeIdea(db, id, huntResult({ target: { product: long, variant: long, condition: 'new', exclude: Array(9).fill(long), unit: long } }))
     expect(getIdea(db, id)!.target).toEqual({
-      product: 'x'.repeat(120), variant: 'x'.repeat(120), condition: 'new', exclude: Array(6).fill('x'.repeat(60)), unit: 'x'.repeat(20),
+      product: 'x'.repeat(300), variant: 'x'.repeat(300), condition: 'new', exclude: Array(6).fill('x'.repeat(60)), unit: 'x'.repeat(20),
     })
   })
 

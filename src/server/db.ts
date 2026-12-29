@@ -638,7 +638,7 @@ export function recordPurchase(db: WlDb, id: number, input: NewPurchase, now = n
     const url = pick?.url ?? null
     const packs = (offer?.packs ?? 1) * (input.quantity ?? 1)
     const last = idea.purchases[0]
-    if (idea.list === 'bought' && idea.refill === input.refill && last?.url === url && last.packs === packs && last.paid === input.paid) {
+    if (idea.list === 'bought' && idea.bought?.at === last?.at && idea.refill === input.refill && last?.url === url && last.packs === packs && last.paid === input.paid) {
       return idea
     }
     insertPurchase(
