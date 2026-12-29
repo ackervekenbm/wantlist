@@ -605,6 +605,39 @@ describe('hunt mode', () => {
     expect(getIdea(db, id2)!.purchases).toEqual([])
   })
 
+  it('records a repeated buy once, and a new one after wanting it again', () => {
+    const { db } = tempDb()
+    const id = createIdea(db, 'fan')
+    completeIdea(db, id, researchResult())
+    const [pick] = getIdea(db, id)!.picks
+    const once = updateIdea(db, id, { list: 'bought', boughtPickId: pick.id }, new Date('2026-11-16T10:00:00Z'))!
+    expect(updateIdea(db, id, { list: 'bought', boughtPickId: pick.id }, new Date('2026-11-16T10:00:01Z'))).toEqual(once)
+    updateIdea(db, id, { list: 'wanted' })
+    expect(updateIdea(db, id, { list: 'bought', boughtPickId: pick.id })!.purchases).toHaveLength(2)
+  })
+
+  it('records a purchase that is sent again once', () => {
+    const { db } = tempDb()
+    const id = createIdea(db, 'Feliway refill')
+    completeIdea(db, id, huntResult())
+    const input = { pickId: getIdea(db, id)!.picks[0].id, quantity: 2, paid: 50, refill: true }
+    const once = recordPurchase(db, id, input)
+    expect(recordPurchase(db, id, input)).toEqual(once)
+    expect(recordPurchase(db, id, { ...input, quantity: 3 })).toMatchObject({ purchases: [{ packs: 9 }, { packs: 6 }] })
+    runningLow(db, id)
+    expect((recordPurchase(db, id, input) as Idea).purchases).toHaveLength(3)
+  })
+
+  it('cuts a target the model wrote too long to what an edit accepts', () => {
+    const { db } = tempDb()
+    const id = createIdea(db, 'Feliway refill')
+    const long = 'x'.repeat(200)
+    completeIdea(db, id, huntResult({ target: { product: long, variant: long, condition: 'new', exclude: Array(9).fill(long), unit: long } }))
+    expect(getIdea(db, id)!.target).toEqual({
+      product: 'x'.repeat(120), variant: 'x'.repeat(120), condition: 'new', exclude: Array(6).fill('x'.repeat(60)), unit: 'x'.repeat(20),
+    })
+  })
+
   it('runningLow', () => {
     const { db } = tempDb()
     const id = createIdea(db, 'Feliway refill')
