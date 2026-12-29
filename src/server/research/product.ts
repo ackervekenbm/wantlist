@@ -121,7 +121,9 @@ function productFromJsonLd(html: string, pageUrl: string): ProductData | null {
   // An entry of a list (related products) is not what the page sells, so it only counts when nothing else does.
   const products = own.length > 0 ? own : listed
   if (products.length === 0) return null
-  const product = products.find((p) => p.offers) ?? products[0]
+  // The one with this page's URL (a size or colour), else the first with offers: related products usually come without.
+  const isHere = (p: Json) => [p, ...([] as unknown[]).concat(p.offers)].some((x) => isPage((x as Json | null)?.url, pageUrl))
+  const product = products.find((p) => p.offers && isHere(p)) ?? products.find((p) => p.offers) ?? products[0]
   const offer = bestOffer(product.offers, pageUrl)
   return {
     name: str(product.name),
@@ -188,14 +190,10 @@ function bestOffer(offers: unknown, pageUrl: string): { price: number | null; av
       return !currency || currency.toUpperCase() === 'EUR'
     })
   const only = (xs: Json[], keep: (o: Json) => boolean) => (xs.some(keep) ? xs.filter(keep) : xs)
-  const here = normalizeUrl(pageUrl)
-  const forPage = only(eur, (o) => normalizeUrl(absoluteHttpUrl(str(o.url), pageUrl) ?? '') === here)
+  const forPage = only(eur, (o) => priceOf(o) !== null && isPage(o.url, pageUrl))
   const list = only(forPage, (o) => !/used|refurbished|damaged/i.test(String(o.itemCondition ?? '')))
     .map((o) => ({
-      price:
-        parsePriceEur(o.price) ??
-        parsePriceEur(o.lowPrice) ??
-        parsePriceEur((o.priceSpecification as Json | undefined)?.price),
+      price: priceOf(o),
       availability: availabilityOf(o.availability),
     }))
   const cheapest = (xs: typeof list) =>
@@ -205,6 +203,14 @@ function bestOffer(offers: unknown, pageUrl: string): { price: number | null; av
     cheapest(list) ??
     list.find((x) => x.availability !== 'unknown') ?? { price: null, availability: 'unknown' }
   )
+}
+
+const priceOf = (o: Json): number | null =>
+  parsePriceEur(o.price) ?? parsePriceEur(o.lowPrice) ?? parsePriceEur((o.priceSpecification as Json | undefined)?.price)
+
+function isPage(url: unknown, pageUrl: string): boolean {
+  const absolute = absoluteHttpUrl(str(url), pageUrl)
+  return absolute !== null && normalizeUrl(absolute) === normalizeUrl(pageUrl)
 }
 
 export function availabilityOf(value: unknown): Availability {

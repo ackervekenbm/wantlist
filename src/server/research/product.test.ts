@@ -211,6 +211,19 @@ describe('extractProductData', () => {
     expect(read(group, 'https://shop.be/shoe?size=36')).toMatchObject({ price: 99, availability: 'out_of_stock' })
   })
 
+  it("finds this page's size among separate products, and behind a group's own from-price", () => {
+    const sizes = [37, 38].map((n) => ({ '@type': 'Product', url: `/shoe?size=${n}`, offers: offer(n === 37 ? 79 : 85) }))
+    const page = 'https://shop.be/shoe?size=38'
+    expect(read(sizes, page)?.price).toBe(85)
+    const group = { '@type': 'ProductGroup', url: '/shoe', offers: { '@type': 'AggregateOffer', lowPrice: 79, priceCurrency: 'EUR' }, hasVariant: sizes }
+    expect(read(group, page)?.price).toBe(85)
+    expect(read(group, 'https://shop.be/shoe')?.price).toBe(79)
+  })
+
+  it('keeps a price when the offer for this page has none', () => {
+    expect(read({ '@type': 'Product', offers: [{ '@type': 'Offer', url: PAGE }, offer(50)] })?.price).toBe(50)
+  })
+
   it('does not take the price of a used one when it is sold new too', () => {
     const used = offer(300, { itemCondition: 'https://schema.org/UsedCondition' })
     const fresh = offer(500, { itemCondition: 'https://schema.org/NewCondition' })
