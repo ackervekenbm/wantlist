@@ -232,6 +232,12 @@ describe('PipelineEngine', () => {
     expect(picks[1].suppliers[0]).toMatchObject({ price: 59, availability: 'unknown', checked: false })
   })
 
+  it('does not call a price checked when the shop page only states stock', async () => {
+    pages({ 'https://bikeshop.be/headwind': { product: product({ availability: 'in_stock' }) } })
+    const { picks } = await engine(new StepModel({}), search(() => HITS)).research({ ideaId: 1, text: 'fan' })
+    expect(picks[0].suppliers[0]).toMatchObject({ price: 229, availability: 'in_stock', checked: false })
+  })
+
   it('drops products sold out everywhere and orders offers in stock first', async () => {
     const verify = {
       picks: [

@@ -127,6 +127,7 @@ export function checkedSupplier(s: PickSupplier, page: Page): PickSupplier | nul
     ...s,
     price: product.price ?? s.price,
     availability: product.availability,
-    checked: product.price !== null || product.availability !== 'unknown',
+    // Stock alone does not confirm the price that search showed.
+    checked: product.price !== null,
   }
 }

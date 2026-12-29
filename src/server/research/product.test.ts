@@ -186,6 +186,49 @@ describe('extractProductData', () => {
     expect(extractProductData(html, PAGE)).toMatchObject({ price: 32.99, availability: 'in_stock' })
   })
 
+  const ld = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`
+  const offer = (price: number, over = {}) => ({ '@type': 'Offer', price, priceCurrency: 'EUR', availability: 'https://schema.org/InStock', ...over })
+  const read = (data: unknown, url = PAGE) => extractProductData(ld(data), url)
+
+  it("takes the page's own product over an entry of a related-products list", () => {
+    const list = { '@type': 'ItemList', itemListElement: [{ '@type': 'ListItem', item: { '@type': 'Product', name: 'Cable', offers: offer(4.99) } }] }
+    expect(read([list, { '@type': 'Product', name: 'Fan', offers: offer(89) }])).toMatchObject({ name: 'Fan', price: 89 })
+    expect(read(list)).toMatchObject({ name: 'Cable', price: 4.99 })
+  })
+
+  it('weighs the offers of every variant, and takes the variant this page is about', () => {
+    const group = {
+      '@type': 'ProductGroup',
+      name: 'Shoe',
+      hasVariant: [
+        { '@type': 'Product', url: '/shoe?size=36', offers: offer(99, { availability: 'https://schema.org/OutOfStock' }) },
+        { '@type': 'Product', url: '/shoe?size=37', offers: offer(79) },
+        { '@type': 'Product', url: '/shoe?size=38', offers: [offer(85)] },
+      ],
+    }
+    expect(read(group, 'https://shop.be/shoe')).toMatchObject({ price: 79, availability: 'in_stock' })
+    expect(read(group, 'https://shop.be/shoe?size=38')).toMatchObject({ price: 85, availability: 'in_stock' })
+    expect(read(group, 'https://shop.be/shoe?size=36')).toMatchObject({ price: 99, availability: 'out_of_stock' })
+  })
+
+  it('does not take the price of a used one when it is sold new too', () => {
+    const used = offer(300, { itemCondition: 'https://schema.org/UsedCondition' })
+    const fresh = offer(500, { itemCondition: 'https://schema.org/NewCondition' })
+    expect(read({ '@type': 'Product', offers: [used, fresh] })).toMatchObject({ price: 500 })
+    expect(read({ '@type': 'Product', offers: used })).toMatchObject({ price: 300 })
+  })
+
+  it('reads a rating above 5 without a stated maximum as out of 10', () => {
+    expect(read({ '@type': 'Product', aggregateRating: { ratingValue: 8.9 } })?.rating?.value).toBe(4.5)
+  })
+
+  it('takes photos from public host names only', () => {
+    const image = (url: string) => read({ '@type': 'Product', image: url, offers: offer(5) })?.image
+    expect(image('https://cdn.shop.be/a.jpg')).toBe('https://cdn.shop.be/a.jpg')
+    for (const url of ['http://192.168.1.1/x', 'http://[fe80::1]/x', 'http://localhost/x', 'http://nas/x', 'http://nas.local/x', 'http://2130706433/x'])
+      expect(image(url)).toBeNull()
+  })
+
   it('never returns a non-http image URL', () => {
     const html = ld({ '@type': 'Product', image: 'javascript:alert(1)', offers: { price: 5 } })
     expect(extractProductData(html, PAGE)?.image).toBeNull()

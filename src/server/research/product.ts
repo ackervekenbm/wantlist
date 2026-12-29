@@ -3,6 +3,7 @@
 
 import type { Availability, Rating } from '../../types'
 import { cents } from '../../types/bulk'
+import { normalizeUrl } from './offers'
 
 /**
  * What a shop page says about its product in machine-readable form:
@@ -110,17 +111,18 @@ export function parsePriceEur(input: unknown): number | null {
 type Json = Record<string, unknown>
 
 function productFromJsonLd(html: string, pageUrl: string): ProductData | null {
-  const products: Json[] = []
+  const own: Json[] = []
+  const listed: Json[] = []
   const re = /<script[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi
   for (let m = re.exec(html); m; m = re.exec(html)) {
     const parsed = parseLd(m[1])
-    if (parsed !== undefined) collectProducts(parsed, products, 0)
+    if (parsed !== undefined) collectProducts(parsed, own, listed, 0)
   }
+  // An entry of a list (related products) is not what the page sells, so it only counts when nothing else does.
+  const products = own.length > 0 ? own : listed
   if (products.length === 0) return null
-  // The page's own product is the one with offers; related-product carousels
-  // usually come without.
   const product = products.find((p) => p.offers) ?? products[0]
-  const offer = bestOffer(product.offers)
+  const offer = bestOffer(product.offers, pageUrl)
   return {
     name: str(product.name),
     brand: typeof product.brand === 'string' ? product.brand : str((product.brand as Json | undefined)?.name),
@@ -145,10 +147,10 @@ function parseLd(text: string): unknown {
   }
 }
 
-function collectProducts(node: unknown, out: Json[], depth: number): void {
+function collectProducts(node: unknown, out: Json[], listed: Json[], depth: number): void {
   if (depth > 6 || !node || typeof node !== 'object') return
   if (Array.isArray(node)) {
-    for (const n of node) collectProducts(n, out, depth + 1)
+    for (const n of node) collectProducts(n, out, listed, depth + 1)
     return
   }
   const obj = node as Json
@@ -157,28 +159,38 @@ function collectProducts(node: unknown, out: Json[], depth: number): void {
     out.push(obj)
     // A ProductGroup carries offers on its variants.
     if (!obj.offers && Array.isArray(obj.hasVariant)) {
-      const withOffers = (obj.hasVariant as Json[]).find((v) => v?.offers)
-      if (withOffers) out.push({ ...obj, offers: withOffers.offers })
+      const offers = (obj.hasVariant as Json[]).flatMap((v) =>
+        ([] as unknown[]).concat(v?.offers ?? []).map((o) => ({ url: v.url, ...(o as Json) })),
+      )
+      if (offers.length > 0) out.push({ ...obj, offers })
     }
   }
   // `object`: a BuyAction wrapping the product (MediaMarkt).
-  for (const key of ['@graph', 'mainEntity', 'itemListElement', 'item', 'object']) {
-    if (key in obj) collectProducts(obj[key], out, depth + 1)
+  for (const key of ['@graph', 'mainEntity', 'object']) {
+    if (key in obj) collectProducts(obj[key], out, listed, depth + 1)
+  }
+  for (const key of ['itemListElement', 'item']) {
+    if (key in obj) collectProducts(obj[key], listed, listed, depth + 1)
   }
 }
 
 /**
  * The offer to show: the cheapest one in stock, else the cheapest one at all.
- * Offers in another currency are ignored.
+ * Offers in another currency are ignored. When some offers are for this very
+ * page (its size or colour), or are new next to used ones, only those count.
  */
-function bestOffer(offers: unknown): { price: number | null; availability: Availability } {
-  const list = ([] as unknown[])
+function bestOffer(offers: unknown, pageUrl: string): { price: number | null; availability: Availability } {
+  const eur = ([] as unknown[])
     .concat(offers ?? [])
     .filter((o): o is Json => !!o && typeof o === 'object')
     .filter((o) => {
       const currency = str(o.priceCurrency) ?? str((o.priceSpecification as Json | undefined)?.priceCurrency)
       return !currency || currency.toUpperCase() === 'EUR'
     })
+  const only = (xs: Json[], keep: (o: Json) => boolean) => (xs.some(keep) ? xs.filter(keep) : xs)
+  const here = normalizeUrl(pageUrl)
+  const forPage = only(eur, (o) => normalizeUrl(absoluteHttpUrl(str(o.url), pageUrl) ?? '') === here)
+  const list = only(forPage, (o) => !/used|refurbished|damaged/i.test(String(o.itemCondition ?? '')))
     .map((o) => ({
       price:
         parsePriceEur(o.price) ??
@@ -200,7 +212,7 @@ export function availabilityOf(value: unknown): Availability {
   if (!v) return 'unknown'
   if (/outofstock|soldout|discontinued|out of stock|oos/.test(v)) return 'out_of_stock'
   if (/preorder|presale|backorder|pre-order/.test(v)) return 'preorder'
-  if (/instock|limitedavailability|onlineonly|instoreonly|in stock|in_stock/.test(v)) return 'in_stock'
+  if (/instock|limitedavailability|onlineonly|in stock|in_stock/.test(v)) return 'in_stock'
   return 'unknown'
 }
 
@@ -209,7 +221,8 @@ function rating(value: unknown): Rating | null {
   const r = value as Json
   const raw = Number.parseFloat(String(r.ratingValue ?? '').replace(',', '.'))
   if (!Number.isFinite(raw) || raw <= 0) return null
-  const best = Number.parseFloat(String(r.bestRating ?? '5').replace(',', '.')) || 5
+  // Without a stated maximum, 8.9 is out of 10.
+  const best = Number.parseFloat(String(r.bestRating ?? '').replace(',', '.')) || (raw <= 5 ? 5 : raw <= 10 ? 10 : 100)
   const count = Number.parseInt(String(r.reviewCount ?? r.ratingCount ?? ''), 10)
   return {
     value: Math.round(((raw / best) * 5) * 10) / 10,
@@ -220,7 +233,14 @@ function rating(value: unknown): Rating | null {
 function imageUrl(value: unknown, pageUrl: string): string | null {
   const first = ([] as unknown[]).concat(value ?? [])[0]
   const raw = typeof first === 'string' ? first : str((first as Json | undefined)?.url) ?? str((first as Json | undefined)?.contentUrl)
-  return absoluteHttpUrl(raw, pageUrl)
+  return photoUrl(raw, pageUrl)
+}
+
+/** A photo is loaded by your own browser, so only from a public host name: never an IP address or a name at home. */
+function photoUrl(raw: string | null, pageUrl: string): string | null {
+  const url = absoluteHttpUrl(raw, pageUrl)
+  const host = url && new URL(url).hostname.replace(/\.$/, '')
+  return host && /\.[a-z][a-z0-9-]*$/i.test(host) && !/\.(local|localhost|lan|home|internal|arpa)$/i.test(host) ? url : null
 }
 
 function str(value: unknown): string | null {
@@ -248,7 +268,7 @@ function productFromMeta(html: string, pageUrl: string): ProductData | null {
   const availability = availabilityOf(
     meta.get('product:availability') ?? meta.get('og:availability') ?? meta.get('availability'),
   )
-  const image = absoluteHttpUrl(meta.get('og:image') ?? meta.get('og:image:url') ?? null, pageUrl)
+  const image = photoUrl(meta.get('og:image') ?? meta.get('og:image:url') ?? null, pageUrl)
   if (price === null && availability === 'unknown' && !image) return null
   return { name: meta.get('og:title') ?? null, brand: null, price, availability, image, rating: null }
 }
