@@ -124,7 +124,7 @@ export function useIdeas(): IdeasState & IdeasActions {
     setRemoved(null)
     // A write like any other: a poll already under way still holds this idea.
     writeSeq.current++
-    void api.deleteIdea(pending.id, { keepalive }).catch((err: Error) => setError(err.message))
+    return api.deleteIdea(pending.id, { keepalive }).catch((err: Error) => setError(err.message))
   }, [])
 
   // Closing the tab inside the undo window still deletes.
@@ -157,8 +157,11 @@ export function useIdeas(): IdeasState & IdeasActions {
     add: async (idea) => {
       // The capture box shows its own error, so this one stays quiet.
       writeSeq.current++
+      // A removal goes first: the server must not answer with the idea that is about to be deleted.
+      await flushDelete()
       const created = await api.addIdea(idea)
-      setIdeas((list) => [created, ...list])
+      // The same idea as one that waits already comes back as that one.
+      setIdeas((list) => [created, ...list.filter((i) => i.id !== created.id)])
       void refresh(true)
     },
     patch: (id, patch) =>
