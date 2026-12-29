@@ -34,7 +34,8 @@ when judging impact:
 - **The server fetches web pages** found by the search step (shop pages, to
   check price and stock), with a timeout and a size cap. It refuses private
   and reserved addresses, also after a redirect.
-- **The database** (SQLite in `/app/data`) holds ideas, picks and reactions.
+- **The database** (SQLite in `/app/data`) holds ideas, picks, reactions and
+  purchases (what you paid, and where).
 
 Reports about exposing the app to the internet without authentication are
 expected behaviour, not vulnerabilities; reports about leaked API keys, the

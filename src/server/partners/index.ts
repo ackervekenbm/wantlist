@@ -42,7 +42,7 @@ export interface PartnerProgram {
 
 export const PROGRAMS: readonly PartnerProgram[] = [vikingDeals]
 
-const DAY_MS = 24 * 60 * 60 * 1000
+const HOUR_MS = 60 * 60 * 1000
 const key = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 const bare = (host: string): string => host.toLowerCase().replace(/^www\./, '')
 function hostOf(url: string): string | null {
@@ -66,8 +66,8 @@ export interface PartnersOptions {
 }
 
 /**
- * The partner lists of the programs the owner uses, refreshed once a day and
- * held in memory. A failed refresh keeps the last list (or none): partner data
+ * The partner lists of the programs the owner uses, refreshed once a day (every
+ * hour until each has loaded once) and held in memory. A failed refresh keeps the last list (or none): partner data
  * is a bonus, never an error.
  */
 export class Partners {
@@ -106,7 +106,11 @@ export class Partners {
   start(): void {
     if (this.programs.length === 0 || this.timer) return
     void this.refresh()
-    this.timer = setInterval(() => void this.refresh(), DAY_MS)
+    let hours = 0
+    this.timer = setInterval(() => {
+      hours += 1
+      if (this.loaded.size < this.programs.length || hours % 24 === 0) void this.refresh()
+    }, HOUR_MS)
     this.timer.unref()
   }
 

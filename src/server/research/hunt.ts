@@ -106,6 +106,7 @@ export async function runHunt(deps: HuntDeps, req: ResearchRequest, plan: HuntPl
       .filter((h) => !picked.has(normalizeUrl(h.url)) && picked.add(normalizeUrl(h.url)))
       .map((h) => ({ ...h, price: null })),
   ]
+  if (toRead.length === 0) throw nothing()
   step(`reading ${toRead.length} shop pages`)
   const read = await mapLimit(toRead, PAGE_CONCURRENCY, async (s) => ({
     s,
@@ -113,6 +114,7 @@ export async function runHunt(deps: HuntDeps, req: ResearchRequest, plan: HuntPl
   }))
   // Unreadable pages (bot checks, shop errors) are listed for the owner to check, never sent to the model.
   const live = read.filter((r) => r.page.status === 'live')
+  // Category and article pages sell nothing: they are only followed, never sent to the model either.
   const blind = read.filter((r) => r.page.status === 'unknown').map((r) => unreadOffer(r.s))
 
   // A referral site's buy link carries the shop page that really sells: read that one too.
@@ -130,16 +132,17 @@ export async function runHunt(deps: HuntDeps, req: ResearchRequest, plan: HuntPl
     // An unreadable link target is dropped, not listed: there is nothing to name it by.
     live.push(...extra.filter((r) => r.page.status === 'live'))
   }
-  if (live.length === 0 && blind.length === 0) throw nothing()
+  const shops = live.filter((r) => !r.page.kind)
+  if (shops.length === 0 && blind.length === 0) throw nothing()
 
   step('checking match, packs and delivery')
-  const urls = new Set(live.map((r) => r.s.url))
-  const facts = live.length === 0 ? [] : await router.generate(
+  const urls = new Set(shops.map((r) => r.s.url))
+  const facts = shops.length === 0 ? [] : await router.generate(
     {
       systemInstruction: OFFER_SYSTEM,
       contents: buildOfferUser(
         target,
-        live.map(({ s, page }) => ({
+        shops.map(({ s, page }) => ({
           url: s.url,
           title: page.title,
           text: page.text,
@@ -159,7 +162,7 @@ export async function runHunt(deps: HuntDeps, req: ResearchRequest, plan: HuntPl
     },
   )
 
-  const byUrl = new Map(live.map((r) => [normalizeUrl(r.s.url), r]))
+  const byUrl = new Map(shops.map((r) => [normalizeUrl(r.s.url), r]))
   // A page that only sends buyers elsewhere is not an offer; the shop it links to is.
   const offers = facts.filter((f) => !f.referral).flatMap((f): FinalPick[] => {
     const hit = byUrl.get(normalizeUrl(f.url))

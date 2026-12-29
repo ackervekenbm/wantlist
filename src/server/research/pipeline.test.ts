@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Page } from './http'
 import type { ProductData } from './product'
-import { NOTHING_NEW, NOT_SHOP_PAGES, ResearchError } from './errors'
+import { NOTHING_FITS, NOTHING_NEW, NOT_SHOP_PAGES, ResearchError } from './errors'
 import { ModelRouter, type GenerateArgs, type LlmProvider } from './llm'
 import { PipelineEngine } from './pipeline'
 import { SerperProvider, type SearchProvider, type SearchResult } from './search'
@@ -308,6 +308,23 @@ describe('PipelineEngine', () => {
     })
     const { picks } = await engine(liar, search(() => HITS), [new StepModel({})]).research({ ideaId: 1, text: 'fan' })
     expect(picks[0].title).toBe('Wahoo KICKR Headwind')
+  })
+
+  it('stops for good when no search result fits, instead of trying the round again', async () => {
+    const err = await engine(new StepModel({ candidates: { candidates: [] } }), search(() => HITS))
+      .research({ ideaId: 1, text: 'fan' })
+      .catch((e: unknown) => e)
+    expect(err).toMatchObject({ kind: 'no-results', message: NOTHING_FITS, retryable: false })
+  })
+
+  it('verifies readable pages before ones behind a bot check', async () => {
+    const hits = Array.from({ length: 20 }, (_, i) => ({ title: `Fan ${i}`, url: `https://shop${i}.be/fan`, snippet: '' }))
+    const candidates = (from: number) => ({ candidates: hits.slice(from, from + 8).map((h) => ({ title: h.title, shop: 's', url: h.url })) })
+    pages(Object.fromEntries(hits.slice(0, 8).map((h) => [h.url, { status: 'unknown' as const, text: '' }])))
+    let calls = 0
+    const model = new StepModel({ candidates: [candidates(0), candidates(8)], more: { searchQueries: ['other fan'] } })
+    await engine(model, search(() => (calls++ === 0 ? hits.slice(0, 8) : hits.slice(8)))).research({ ideaId: 1, text: 'fan' }).catch(() => null)
+    for (let i = 8; i < 16; i++) expect(model.verifyPrompt).toContain(`https://shop${i}.be/fan`)
   })
 
   it('shows nothing when verification rejects every candidate', async () => {

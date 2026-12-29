@@ -121,6 +121,26 @@ describe('hunt', () => {
     expect(err).toMatchObject({ kind: 'no-results', message: HUNT_NOTHING })
   })
 
+  it('stops at once when the model says no result fits', async () => {
+    const queries: string[] = []
+    const model = new HuntModel()
+    const generate = model.generate.bind(model)
+    model.generate = async (args) => (args.systemInstruction.includes('offer-selection') ? { offers: [] } : generate(args))
+    const err = await engine(model, search(queries)).research({ ideaId: 1, text: 'x', mode: 'hunt', target: TARGET }).catch((e: unknown) => e)
+    expect(err).toMatchObject({ kind: 'no-results', message: HUNT_NOTHING, retryable: false })
+    expect(queries).toHaveLength(1)
+  })
+
+  it('does not send category pages to the model', async () => {
+    pages({ [SHOPS[0]]: page(30), [SHOPS[1]]: { ...page(28), kind: 'listing' }, [SHOPS[2]]: page(50) })
+    const model = new HuntModel()
+    const spy = vi.spyOn(model, 'generate')
+    await engine(model).research({ ideaId: 1, text: 'x', mode: 'hunt', target: TARGET })
+    const read = spy.mock.calls.at(-1)![0].contents
+    expect(read).toContain(SHOPS[0])
+    expect(read).not.toContain(SHOPS[1])
+  })
+
   it('round 1 may guess a hunt with no extra model call', async () => {
     const model = new HuntModel({ title: 'F', mode: 'hunt', target: TARGET, refill: false, searchQueries: ['q'], summary: '', criteria: [] })
     const res = await engine(model).research({ ideaId: 1, text: 'feliway friends 48 ml' })

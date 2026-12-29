@@ -83,4 +83,5 @@ export function retryAfterHeaderMs(res: Response): number | null {
 
 /** Thrown when a refine round finds nothing beyond what the owner already saw. */
 export const NOTHING_NEW = 'Nothing new found. Loosen a criterion or reword the idea.'
+export const NOTHING_FITS = 'Nothing the searches found fits this idea. Loosen a criterion or describe it differently.'
 export const NOT_SHOP_PAGES = 'Only category pages and reviews turned up, no shop page to buy from. Reword the idea or research again.'

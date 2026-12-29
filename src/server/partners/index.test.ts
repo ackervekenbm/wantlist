@@ -82,6 +82,19 @@ describe('Partners', () => {
     expect(p.offerFor('https://bol.com/x')?.percent).toBe(2)
   })
 
+  it('tries again within the hour when the first load failed, then once a day', async () => {
+    vi.useFakeTimers()
+    const load = vi.fn<() => Promise<PartnerShop[]>>().mockRejectedValueOnce(new Error('no network yet')).mockResolvedValue([shop({})])
+    const p = new Partners([program('a', load)])
+    p.start()
+    await vi.advanceTimersByTimeAsync(61 * 60 * 1000)
+    expect(load).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(24 * 60 * 60 * 1000)
+    expect(load).toHaveBeenCalledTimes(3)
+    p.stop()
+    vi.useRealTimers()
+  })
+
   it('matches a host against the partners once, until a list is refreshed', async () => {
     let compared = 0
     const bol = shop({})

@@ -11,7 +11,7 @@ import type {
   ResearchRequest,
   ResearchResult,
 } from '../../types'
-import { NOTHING_NEW, NOT_SHOP_PAGES, ResearchError } from './errors'
+import { NOTHING_NEW, NOT_SHOP_PAGES, NOTHING_FITS, ResearchError } from './errors'
 import type { ModelRouter } from './llm'
 import type { Page } from './http'
 import {
@@ -207,8 +207,9 @@ export class PipelineEngine implements ResearchEngine {
         )
       }
     }
-    if (read.length === 0) throw new ResearchError(NOT_SHOP_PAGES, { kind: 'no-results' })
-    const kept = read.slice(0, MAX_VERIFY)
+    if (read.length === 0) throw new ResearchError(notShop > 0 ? NOT_SHOP_PAGES : NOTHING_FITS, { kind: 'no-results' })
+    // Pages with text first: one behind a bot check gives the model little to weigh.
+    const kept = [...read.filter((r) => r.page.text), ...read.filter((r) => !r.page.text)].slice(0, MAX_VERIFY)
     const candidates = kept.map((r) => r.candidate)
     const pages = kept
       .filter((r) => r.page.text)
@@ -287,7 +288,9 @@ export class PipelineEngine implements ResearchEngine {
             // Not no-results here: the router rethrows unknown kinds at once and would skip the chain.
             throw onlyRepeats
           }
-          if (found.length === 0) {
+          // An empty list says nothing fits: an answer, not a reason to ask the next model.
+          const list = (raw as { candidates?: unknown }).candidates
+          if (found.length === 0 && !(Array.isArray(list) && list.length === 0)) {
             throw new ResearchError('no candidate used a URL from the search results', { kind: 'invalid' })
           }
           return found
