@@ -246,8 +246,7 @@ export function createApp(opts: AppOptions): express.Express {
 
 function serveClient(app: express.Express, distDir: string | undefined): void {
   if (!distDir) return
-  const indexFile = path.join(distDir, 'index.html')
-  if (!fs.existsSync(indexFile)) return
+  if (!fs.existsSync(path.join(distDir, 'index.html'))) return
   // Vite fingerprints everything under /assets, so those never change; the
   // app shell must always be revalidated so a redeploy shows up on refresh.
   app.use(
@@ -264,7 +263,8 @@ function serveClient(app: express.Express, distDir: string | undefined): void {
   )
   app.get(/.*/, (_req, res) => {
     res.setHeader('Cache-Control', 'no-cache')
-    res.sendFile(indexFile)
+    // By name within the folder: Express refuses a full path with a dot folder in it, like ~/.local.
+    res.sendFile('index.html', { root: distDir })
   })
 }
 
