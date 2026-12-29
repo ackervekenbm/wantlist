@@ -88,7 +88,8 @@ export function IdeaForm({ initial, submitLabel, secondaryLabel, compact, placeh
   )
   const errors = (
     <>
-      {error && (
+      {/* In the edit sheet, the sheet shows it. */}
+      {compact && error && (
         <p className="form-error" role="alert">
           {error}
         </p>

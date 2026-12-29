@@ -4,7 +4,9 @@
 import type { Idea, IdeaPatch, NewIdea, NewPurchase, PickPatch, ServerStatus } from '../types'
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init)
+  const res = await fetch(url, init).catch(() => {
+    throw new Error("Can't reach the server. Check your connection and try again.")
+  })
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null
     throw new Error(body?.error ?? `request failed (${res.status})`)

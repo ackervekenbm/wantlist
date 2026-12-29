@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
@@ -304,6 +304,74 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Archive broken' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByText('database is locked')).not.toBeInTheDocument()
+  })
+
+  it('keeps the error on screen when the next poll works', async () => {
+    fakeApi([idea({ text: 'broken' })])
+    const user = await renderApp('#/lists/wanted')
+    await user.click(screen.getByRole('button', { name: 'Archive broken' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('database is locked')
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      await new Promise((done) => setTimeout(done, 20))
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent('database is locked')
+  })
+
+  it('keeps Undo while the pointer or the focus is on it', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const api = fakeApi([idea({ text: 'fan', list: 'archived' })])
+    const user = await renderApp('#/lists/archived')
+    const wait = (ms: number) => act(async () => void vi.advanceTimersByTime(ms))
+    await user.click(screen.getByRole('button', { name: 'Remove fan' }))
+    const undo = screen.getByRole('button', { name: 'Undo' })
+    await user.hover(undo)
+    await wait(UNDO_MS * 2)
+    act(() => undo.focus())
+    await user.unhover(undo)
+    await wait(UNDO_MS * 2)
+    expect(api.writes()).toEqual([])
+    act(() => undo.blur())
+    await wait(UNDO_MS + 10)
+    expect(api.writes()).toEqual([{ method: 'DELETE', path: '/api/ideas/1', body: undefined }])
+    expect(screen.queryByText(/^Removed/)).not.toBeInTheDocument()
+  })
+
+  it('says so when the first load fails, and Try again loads the ideas', async () => {
+    const api = fakeApi([idea({ title: 'Quiet fan' })])
+    const answer = api.fetch.getMockImplementation()!
+    api.fetch.mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')))
+    history.replaceState(null, '', '#/')
+    const user = userEvent.setup()
+    render(<App />)
+    const card = await screen.findByRole('alert')
+    expect(card).toHaveTextContent("Your ideas didn't load")
+    expect(card).toHaveTextContent("Can't reach the server.")
+    api.fetch.mockImplementation(answer)
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('button', { name: /Quiet fan/ })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows a failed save inside the sheet, and keeps the form when a text selection ends outside', async () => {
+    fakeApi([idea({ text: 'broken' })])
+    const user = await renderApp('#/idea/1')
+    // An older error stays in the banner, not in the sheet that opens next.
+    await user.click(screen.getByRole('button', { name: 'Idea actions' }))
+    await user.click(screen.getByRole('button', { name: 'Archive' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('database is locked')
+    await user.click(screen.getByRole('button', { name: 'Idea actions' }))
+    await user.click(screen.getByRole('button', { name: 'Edit idea' }))
+    const sheet = screen.getByRole('dialog', { name: 'Edit idea' })
+    expect(within(sheet).queryByRole('alert')).not.toBeInTheDocument()
+    const text = within(sheet).getByLabelText('What do you want?')
+    await user.type(text, ' now')
+    fireEvent.pointerDown(text)
+    fireEvent.click(sheet)
+    expect(text).toBeInTheDocument()
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent('database is locked')
+    expect(within(sheet).getByLabelText('What do you want?')).toHaveValue('broken now')
   })
 
   it('shows the live research step', async () => {

@@ -1,7 +1,10 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+
+/** The app's error banner sits behind an open sheet, out of reach: the sheet shows the error itself. */
+export const SheetError = createContext<string | null>(null)
 
 interface Props {
   open: boolean
@@ -18,6 +21,7 @@ interface Props {
 export function Sheet({ open, onClose, title, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const pressedBackdrop = useRef(false)
 
   useEffect(() => {
     const dialog = ref.current
@@ -41,9 +45,13 @@ export function Sheet({ open, onClose, title, children }: Props) {
       onClose={() => {
         if (open) onClose()
       }}
-      // A click on the dialog box itself, not its content, is a click on the backdrop.
+      // A click on the dialog box itself, not its content, is a click on the backdrop, unless it began
+      // inside: selecting text and letting go outside must not throw the form away.
+      onPointerDown={(e) => {
+        pressedBackdrop.current = e.target === ref.current
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose()
+        if (e.target === ref.current && pressedBackdrop.current) onClose()
       }}
     >
       {open && (
@@ -51,8 +59,22 @@ export function Sheet({ open, onClose, title, children }: Props) {
           <div className="grab" aria-hidden="true" />
           <h2 id={titleId}>{title}</h2>
           {children}
+          <ErrorLine />
         </div>
       )}
     </dialog>
+  )
+}
+
+function ErrorLine() {
+  const error = useContext(SheetError)
+  // An error from before the sheet opened is not about this form.
+  const [old, setOld] = useState(error)
+  if (old !== null && error !== old) setOld(null)
+  if (!error || error === old) return null
+  return (
+    <p className="form-error sheet-error" role="alert" ref={(el) => el?.scrollIntoView?.({ block: 'nearest' })}>
+      {error}
+    </p>
   )
 }

@@ -51,7 +51,12 @@ research status** in `src/server/AGENTS.md`.
   are shared by every screen. `hooks/useIdeas.ts` owns all
   server state: polls every 5 s while research is queued or running, else
   every 60 s, and on tab focus; a removal is hidden at once and only DELETEd
-  after a 6 s undo window (flushed with `keepalive` on `pagehide`). `react`
+  after a 6 s undo window (flushed with `keepalive` on `pagehide`), which
+  stands still while `UndoToast` is hovered or focused. Every request that
+  changes something goes through `write`, so a poll that ran next to it is
+  asked again. A failed action stays in the banner until it is dismissed or
+  the next action; an open `Sheet` shows it too (`SheetError`). A failed first
+  load is `loadError` (`LoadFailed`, with Try again). `react`
   is optimistic and rolls back on failure; `refine` and `rerun` queue a round.
   Styles: CSS tokens in `styles.css` (light default, dark from
   `prefers-color-scheme` or `data-theme="dark"`; `.sr` hides text visually). Each style from Settings is a `:root[data-style="…"]` block with

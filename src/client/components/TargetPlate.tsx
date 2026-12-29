@@ -108,7 +108,7 @@ function TargetForm({ target, hasOffers, onCancel, onSave }: Pick<Props, 'target
       const n = qty !== null && qty > 1 ? qty : null
       await onSave({ ...target, product: product.trim(), variant: variant.trim(), condition, exclude: items, quantity: n }, again)
     } catch {
-      // The hook shows why in the banner; the sheet stays open.
+      // The sheet stays open and shows why.
       setBusy(false)
     }
   }

@@ -45,7 +45,7 @@ function DeliveryForm({ offer, onClose, onSave }: Omit<Props, 'offer'> & { offer
       await onSave(value)
       onClose()
     } catch {
-      // The hook shows why in the banner; the sheet stays open.
+      // The sheet stays open and shows why.
       setBusy(false)
     }
   }
