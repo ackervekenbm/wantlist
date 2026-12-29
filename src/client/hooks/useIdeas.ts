@@ -158,7 +158,13 @@ export function useIdeas(): IdeasState & IdeasActions {
       // The capture box shows its own error, so this one stays quiet.
       writeSeq.current++
       const created = await api.addIdea(idea)
-      setIdeas((list) => [created, ...list])
+      // The same idea as one that waits already comes back as that one, also when it was just removed.
+      if (pendingDelete.current?.id === created.id) {
+        clearTimeout(pendingDelete.current.timer)
+        pendingDelete.current = null
+        setRemoved(null)
+      }
+      setIdeas((list) => [created, ...list.filter((i) => i.id !== created.id)])
       void refresh(true)
     },
     patch: (id, patch) =>

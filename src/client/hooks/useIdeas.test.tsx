@@ -66,6 +66,19 @@ describe('useIdeas reactions', () => {
 })
 
 describe('useIdeas removal', () => {
+  it('keeps an idea that is added again right after it was removed', async () => {
+    const { fake, result } = await setup()
+    act(() => result.current.remove(1))
+    // The server answers with the idea that still waits there.
+    const [waiting] = fake.ideas()
+    fake.fetch.mockImplementationOnce(async () => new Response(JSON.stringify(waiting), { status: 201 }))
+    await act(() => result.current.add({ text: waiting.text }))
+    expect(result.current.removed).toBeNull()
+    act(() => void window.dispatchEvent(new Event('pagehide')))
+    expect(result.current.ideas).toHaveLength(1)
+    expect(fake.writes()).toEqual([])
+  })
+
   it('a poll that started before the delete does not bring the idea back', async () => {
     const { fake, result } = await setup()
     act(() => result.current.remove(1))
