@@ -158,7 +158,7 @@ function collectProducts(node: unknown, out: Json[], listed: Json[], depth: numb
   if (types.some((t) => t === 'Product' || t === 'ProductGroup' || t === 'IndividualProduct')) {
     out.push(obj)
     // A ProductGroup carries offers on its variants.
-    if (!obj.offers && Array.isArray(obj.hasVariant)) {
+    if (Array.isArray(obj.hasVariant)) {
       const offers = (obj.hasVariant as Json[]).flatMap((v) =>
         ([] as unknown[]).concat(v?.offers ?? []).map((o) => ({ url: v.url, ...(o as Json) })),
       )
